@@ -106,12 +106,11 @@
           class="w-full px-4 py-3 rounded-2xl border-2 border-amber-300 bg-white focus:outline-none focus:border-disney-crimson font-bold text-slate-800 placeholder:font-normal placeholder:text-slate-400 transition" />
       </div>
 
-      <!-- A / B 拍照上傳區 (改用透明覆蓋層確保手機與CodePen 100%可點擊) -->
+      <!-- A / B 拍照上傳區 -->
       <div class="grid grid-cols-2 gap-3.5">
         <!-- 選項 A -->
         <div class="flex flex-col items-center">
           <div class="w-full aspect-square rounded-2xl border-2 border-dashed border-disney-crimson/70 bg-rose-50/80 hover:bg-rose-100/80 flex flex-col items-center justify-center overflow-hidden relative group transition shadow-inner">
-            <!-- 透明全版覆蓋 input，相容所有手機相機與相簿 -->
             <input id="inputPhotoA" type="file" accept="image/*"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
             
@@ -133,7 +132,6 @@
         <!-- 選項 B -->
         <div class="flex flex-col items-center">
           <div class="w-full aspect-square rounded-2xl border-2 border-dashed border-sky-400 bg-sky-50/80 hover:bg-sky-100/80 flex flex-col items-center justify-center overflow-hidden relative group transition shadow-inner">
-            <!-- 透明全版覆蓋 input -->
             <input id="inputPhotoB" type="file" accept="image/*"
               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
 
@@ -306,7 +304,7 @@
     // ==========================================
     // 1. 核心設定與狀態變數
     // ==========================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxrb5RbuHwevM4s6Tw4-eddI0mWC7YpOZLK7lX10JfblV_MAc-TZuRjFvOdzlH6gcSa/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxQzp5Ll8MfAeNS9WfLFnAtyCiRLtYXYAUsuPr-qV04ub_8qiRXQ7V2b4SH4dwn9AmP/exec";
 
     let dataUrlA = "";
     let dataUrlB = "";
@@ -349,19 +347,17 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
-        // 支援使用 createObjectURL 加速手機高畫素照片讀取，避免記憶體不足閃退
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
 
         img.onload = () => {
           try {
-            const targetSize = 600; // 600x600 兼顧清晰度與 GAS 傳輸速度
+            const targetSize = 600;
             const canvas = document.createElement("canvas");
             canvas.width = targetSize;
             canvas.height = targetSize;
             const ctx = canvas.getContext("2d");
 
-            // 白底填充避免透明 PNG 變黑底
             ctx.fillStyle = "#FFFFFF";
             ctx.fillRect(0, 0, targetSize, targetSize);
 
@@ -399,7 +395,7 @@
     }
 
     // ==========================================
-    // 4. 建立投票 (POST 到 GAS - 多格式相容)
+    // 4. 建立投票 (POST 到 GAS)
     // ==========================================
     async function handleCreatePoll() {
       const question = document.getElementById("pollQuestion").value.trim();
@@ -418,7 +414,6 @@
 
       showLoading("正在將兩張魔法照片上傳至 Google Drive...");
 
-      // 同時準備純 Base64（去掉 data:image/jpeg;base64,）與完整 DataURL，兼容各種 GAS 寫法
       const pureBase64A = dataUrlA.split(",")[1];
       const pureBase64B = dataUrlB.split(",")[1];
 
