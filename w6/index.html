@@ -3,340 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>✨ 魔法王國二選一投票器 ✨</title>
+  <title>✨ 魔法王國二選一投票所 | Disney Magic Poll</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   
-  <!-- Google Fonts: 夢幻圓體與襯線標題 -->
+  <!-- Google Fonts: 圓潤童話英文字體 + 繁體中文圓體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Canvas Confetti (開票慶祝煙火) -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --disney-blue: #0a194e;
-      --disney-royal: #1d398f;
-      --disney-purple: #4a1c7c;
-      --disney-gold: #ffd700;
-      --disney-gold-light: #fff3b0;
+      --disney-navy: #0a1128;
+      --disney-royal: #1c2e6b;
+      --disney-gold: #ffd166;
+      --disney-gold-dark: #f4a261;
+      --disney-pink: #ff758f;
+      --disney-cyan: #4cc9f0;
     }
 
     body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background: radial-gradient(circle at top center, #2b1d6b 0%, #101942 45%, #060b24 100%);
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #243b82 0%, #0d1636 55%, #060a1a 100%);
       color: #ffffff;
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
     }
 
-    .font-castle {
-      font-family: 'Cinzel Decorative', 'Noto Sans TC', cursive;
-    }
-
-    /* 背景漂浮星辰動畫 */
-    .stars-bg {
+    /* 背景魔法星塵動畫 */
+    .starfield {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background-image: 
         radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 40px 70px, #ffd700, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 90px 40px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 160px 120px, #fff3b0, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 230px 80px, #ffffff, rgba(0,0,0,0));
-      background-repeat: repeat;
-      background-size: 260px 260px;
+        radial-gradient(2px 2px at 80px 120px, #ffd166, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 150px 80px, #a8dadc, rgba(0,0,0,0)),
+        radial-gradient(2.5px 2.5px at 240px 190px, #ffd166, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 310px 40px, #ffffff, rgba(0,0,0,0));
+      background-size: 350px 250px;
       animation: twinkle 6s infinite alternate ease-in-out;
-      opacity: 0.7;
+      opacity: 0.75;
     }
 
     @keyframes twinkle {
-      0% { opacity: 0.4; transform: scale(1); }
+      0% { opacity: 0.45; transform: scale(1); }
       100% { opacity: 0.9; transform: scale(1.02); }
     }
 
-    /* 迪士尼金色魔法邊框與發光效果 */
+    /* 迪士尼金色魔法卡片 */
     .magic-card {
-      background: rgba(18, 28, 74, 0.78);
-      backdrop-filter: blur(12px);
-      border: 2px solid rgba(255, 215, 0, 0.45);
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 215, 0, 0.1);
+      background: rgba(19, 31, 74, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(255, 209, 102, 0.12);
     }
 
-    .magic-gold-btn {
-      background: linear-gradient(135deg, #ffe066 0%, #f5b700 50%, #d49400 100%);
-      color: #1a0f3c;
-      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.45);
+    /* 魔法金色漸層按鈕 */
+    .btn-disney-gold {
+      background: linear-gradient(135deg, #ffe082 0%, #ffca28 50%, #ff9800 100%);
+      color: #1a1200;
+      box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
       transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .magic-gold-btn:hover:not(:disabled) {
+    .btn-disney-gold:hover:not(:disabled) {
       transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 8px 25px rgba(255, 215, 0, 0.7);
+      box-shadow: 0 10px 25px rgba(255, 209, 102, 0.65);
     }
-    .magic-gold-btn:active:not(:disabled) {
+    .btn-disney-gold:active:not(:disabled) {
       transform: scale(0.97);
     }
-
-    .magic-outline-btn {
-      border: 1.5px solid rgba(255, 215, 0, 0.6);
-      background: rgba(255, 215, 0, 0.08);
-      color: #ffe066;
-      transition: all 0.2s ease;
-    }
-    .magic-outline-btn:hover {
-      background: rgba(255, 215, 0, 0.2);
-      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+    .btn-disney-gold:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
-    /* 1:1 正方形相框 */
-    .photo-frame {
+    /* 1:1 拍照上傳框 */
+    .photo-slot {
       aspect-ratio: 1 / 1;
-      border: 2.5px dashed rgba(255, 215, 0, 0.55);
-      background: radial-gradient(circle, rgba(45, 62, 138, 0.5) 0%, rgba(15, 23, 62, 0.8) 100%);
-      transition: all 0.3s ease;
+      border: 2.5px dashed rgba(255, 209, 102, 0.6);
+      background: rgba(10, 17, 40, 0.6);
+      transition: all 0.25s ease;
     }
-    .photo-frame:hover {
-      border-color: #ffd700;
-      box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    .photo-slot:hover {
+      border-color: #ffd166;
+      background: rgba(28, 46, 107, 0.65);
     }
 
-    /* 投票卡片選取光暈 */
+    /* 投票卡片選中光暈 */
     .vote-option-card {
-      border: 2px solid rgba(255, 215, 0, 0.35);
       transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 3px solid rgba(255, 255, 255, 0.18);
     }
     .vote-option-card:hover {
-      border-color: #ffd700;
       transform: translateY(-4px);
-      box-shadow: 0 12px 28px rgba(255, 215, 0, 0.25);
+      border-color: #ffd166;
+      box-shadow: 0 0 25px rgba(255, 209, 102, 0.5);
     }
-    .vote-option-selected {
-      border: 3px solid #ffd700 !important;
-      box-shadow: 0 0 28px rgba(255, 215, 0, 0.6) !important;
-      background: rgba(255, 215, 0, 0.12) !important;
-    }
-
-    /* 勝利皇冠漂浮動畫 */
-    @keyframes floatCrown {
-      0%, 100% { transform: translateY(0px) rotate(-4deg); }
-      50% { transform: translateY(-6px) rotate(4deg); }
-    }
-    .crown-float {
-      animation: floatCrown 2.5s ease-in-out infinite;
+    .vote-option-card.selected {
+      border-color: #ffd166;
+      box-shadow: 0 0 30px rgba(255, 209, 102, 0.85);
+      transform: scale(1.02);
     }
 
-    /* 魔法陣旋轉 Loading */
-    @keyframes spinSlow {
-      100% { transform: rotate(360deg); }
+    /* 皇冠漂浮動畫 */
+    .float-crown {
+      animation: floatY 3s ease-in-out infinite;
     }
-    .magic-spinner {
-      animation: spinSlow 2.5s linear infinite;
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
     }
 
-    /* 自訂捲軸 */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #091030; }
-    ::-webkit-scrollbar-thumb { background: #d49400; border-radius: 999px; }
+    /* 隱藏原生檔案輸入框 */
+    input[type="file"] {
+      display: none;
+    }
   </style>
 </head>
-<body class="pb-12">
-  <div class="stars-bg"></div>
+<body class="pb-16">
+  <!-- 星空背景 -->
+  <div class="starfield"></div>
 
-  <!-- 頂部導覽列 & 右上角隱藏彩蛋 -->
-  <header class="relative z-20 max-w-2xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
-    <div onclick="resetToCreate()" class="cursor-pointer flex items-center gap-2.5 group">
-      <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-200 flex items-center justify-center text-indigo-950 shadow-lg group-hover:scale-110 transition">
-        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+  <!-- 頂部導覽列 -->
+  <header class="relative z-10 max-w-xl mx-auto px-4 pt-6 pb-3 flex items-center justify-between">
+    <div onclick="resetToHome()" class="cursor-pointer flex items-center gap-2.5 group">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-200 flex items-center justify-center text-xl shadow-lg shadow-amber-400/30 group-hover:rotate-12 transition-transform">
+        🏰
       </div>
       <div>
-        <h1 class="font-castle text-lg sm:text-xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-amber-300 to-yellow-100 drop-shadow">
-          MAGIC CHOICE
+        <h1 class="text-lg sm:text-xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400">
+          魔法王國二選一
         </h1>
-        <p class="text-[11px] text-amber-200/80 tracking-widest -mt-1">童話王國二選一投票器</p>
+        <p class="text-[11px] text-blue-200/80 tracking-wider">DISNEY MAGIC POLL</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <!-- 快速切換/搜尋投票編號按鈕 (方便在 CodePen 測試切換) -->
-      <button onclick="toggleQuickJump()" title="輸入投票代碼" class="magic-outline-btn px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
-        <i class="fa-solid fa-ticket"></i>
-        <span class="hidden sm:inline">輸入代碼</span>
-      </button>
-
-      <!-- 🌟 右上角隱藏管理員彩蛋（星星徽章） -->
-      <button id="secretAdminBtn" onclick="handleSecretEgg()" title="✨" class="w-9 h-9 rounded-full flex items-center justify-center text-amber-300/40 hover:text-amber-300 hover:bg-white/5 transition-all active:scale-90">
-        <i class="fa-solid fa-star text-sm"></i>
-      </button>
-    </div>
+    <!-- 右上角隱藏管理員彩蛋 (連點 3 下觸發強制開票) -->
+    <button 
+      id="secretAdminBtn" 
+      onclick="handleSecretClick()" 
+      title="魔法星辰"
+      class="w-10 h-10 rounded-full bg-white/5 hover:bg-white/15 border border-amber-300/30 flex items-center justify-center text-lg transition active:scale-90 select-none">
+      ✨
+    </button>
   </header>
 
-  <!-- 快速輸入 Poll ID 面板 (預設隱藏，方便 CodePen 測試) -->
-  <div id="quickJumpBox" class="hidden relative z-20 max-w-2xl mx-auto px-4 mb-4">
-    <div class="magic-card rounded-2xl p-3 flex items-center gap-2">
-      <i class="fa-solid fa-hat-wizard text-amber-300 ml-2"></i>
-      <input id="jumpPollInput" type="text" placeholder="貼上投票代碼 (例如: P1712345678)" class="flex-1 bg-indigo-950/70 border border-amber-400/30 rounded-xl px-3 py-1.5 text-sm text-white placeholder-indigo-300/50 focus:outline-none focus:border-amber-400">
-      <button onclick="jumpToPoll()" class="magic-gold-btn px-4 py-1.5 rounded-xl text-xs font-bold">前往</button>
-    </div>
-  </div>
-
   <!-- 主容器 -->
-  <main class="relative z-10 max-w-2xl mx-auto px-4 mt-2">
+  <main class="relative z-10 max-w-xl mx-auto px-4 mt-2">
+    
+    <!-- 全域載入遮罩 -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-[#060a1a]/85 backdrop-blur-md flex flex-col items-center justify-center px-6 text-center">
+      <div class="text-5xl mb-4 animate-bounce">🪄</div>
+      <h3 id="loadingTitle" class="text-xl font-bold text-amber-300 mb-1">正在施展魔法中...</h3>
+      <p id="loadingDesc" class="text-sm text-blue-200">正在將照片傳送至雲端城堡，請稍候片刻 ✨</p>
+    </div>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-amber-300 text-slate-900 font-bold text-sm shadow-2xl border-2 border-white flex items-center gap-2 transition-all">
+      <span id="toastIcon">✨</span>
+      <span id="toastText">訊息提示</span>
+    </div>
 
     <!-- ========================================== -->
-    <!-- 畫面 1：建立魔法投票 (Create View)            -->
+    <!-- 視圖 1：建立投票 (Create Poll View)         -->
     <!-- ========================================== -->
     <section id="createView" class="magic-card rounded-3xl p-5 sm:p-7">
       <div class="text-center mb-6">
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 text-xs font-bold mb-2">
-          <i class="fa-solid fa-sparkles mr-1"></i> 施展二選一魔法
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold mb-2">
+          ✨ 拍照上傳 · 雲端同步 · 定時開票
         </span>
-        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-wide">建立你的專屬對決</h2>
-        <p class="text-xs sm:text-sm text-indigo-200 mt-1">拍下兩張照片、設定開票時間，讓夥伴們決定命運！</p>
+        <h2 class="text-2xl font-black text-white">發起你的魔法二選一</h2>
+        <p class="text-xs sm:text-sm text-blue-200/80 mt-1">拍下兩個猶豫的選項，讓朋友幫你決定命運！</p>
       </div>
 
-      <!-- 投票主題 -->
+      <!-- 步驟 1：投票題目 -->
       <div class="mb-5">
-        <label class="block text-amber-200 text-sm font-bold mb-1.5">
-          <i class="fa-solid fa-crown mr-1.5 text-amber-400"></i>魔法對決主題
+        <label class="block text-sm font-bold text-amber-200 mb-1.5">
+          📜 1. 魔法抉擇題目
         </label>
-        <input id="pollTitle" type="text" maxlength="50" placeholder="例如：今晚魔法晚宴要吃哪一間？" 
-          class="w-full bg-indigo-950/80 border border-amber-300/40 rounded-2xl px-4 py-3 text-white placeholder-indigo-300/50 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition">
+        <input 
+          type="text" 
+          id="pollTitleInput" 
+          placeholder="例如：今晚去迪士尼要戴哪頂髮箍？" 
+          maxlength="50"
+          class="w-full px-4 py-3 rounded-2xl bg-[#0a1128]/80 border border-amber-300/40 text-white placeholder-blue-300/40 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 transition"
+        />
       </div>
 
-      <!-- 雙拍照區 (1:1 正方形自動裁切) -->
-      <div class="grid grid-cols-2 gap-3 sm:gap-5 mb-5">
-        <!-- 選項 A -->
-        <div class="flex flex-col">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-500/80 text-white shadow">選項 A</span>
-            <button type="button" onclick="clearPhoto('A')" id="clearBtnA" class="hidden text-xs text-amber-300 hover:underline">重拍</button>
-          </div>
+      <!-- 步驟 2：A / B 拍照區 (1:1 正方形) -->
+      <div class="mb-5">
+        <label class="block text-sm font-bold text-amber-200 mb-2">
+          📸 2. 拍攝或選擇兩張照片 (自動裁切 1:1)
+        </label>
+        <div class="grid grid-cols-2 gap-3.5">
           
-          <label for="fileInputA" class="photo-frame rounded-2xl overflow-hidden relative cursor-pointer flex flex-col items-center justify-center group">
-            <img id="previewA" class="hidden w-full h-full object-cover" alt="選項 A 預覽">
-            <div id="placeholderA" class="text-center p-3">
-              <div class="w-12 h-12 mx-auto rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-amber-300 mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-camera text-xl"></i>
+          <!-- 選項 A -->
+          <div class="flex flex-col">
+            <label for="fileInputA" class="photo-slot rounded-2xl overflow-hidden relative flex flex-col items-center justify-center cursor-pointer group">
+              <img id="previewA" class="hidden w-full h-full object-cover" alt="選項 A 預覽" />
+              <div id="placeholderA" class="text-center p-3">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                  📷
+                </div>
+                <span class="block text-sm font-bold text-pink-300">選項 A 拍照</span>
+                <span class="block text-[11px] text-blue-200/60 mt-0.5">點擊開啟相機/相簿</span>
               </div>
-              <p class="text-xs sm:text-sm font-bold text-amber-100">點擊拍照 / 選圖</p>
-              <p class="text-[10px] text-indigo-300 mt-0.5">自動裁切 1:1 正方形</p>
-            </div>
-          </label>
-          <input id="fileInputA" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'A')">
-          
-          <input id="labelA" type="text" maxlength="20" placeholder="A 名稱 (選填)" 
-            class="mt-2 w-full bg-indigo-950/70 border border-amber-300/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-center text-white placeholder-indigo-300/50 focus:outline-none focus:border-amber-400">
-        </div>
-
-        <!-- 選項 B -->
-        <div class="flex flex-col">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-sky-500/80 text-white shadow">選項 B</span>
-            <button type="button" onclick="clearPhoto('B')" id="clearBtnB" class="hidden text-xs text-amber-300 hover:underline">重拍</button>
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-black shadow">
+                A
+              </span>
+            </label>
+            <input type="file" id="fileInputA" accept="image/*" capture="environment" onchange="handleImageSelect(event, 'A')" />
+            <input 
+              type="text" 
+              id="labelAInput" 
+              placeholder="選項 A 名稱 (選填)" 
+              maxlength="20"
+              class="mt-2 px-3 py-2 text-xs rounded-xl bg-[#0a1128]/80 border border-white/15 text-center text-white placeholder-blue-300/40 focus:outline-none focus:border-pink-400"
+            />
           </div>
-          
-          <label for="fileInputB" class="photo-frame rounded-2xl overflow-hidden relative cursor-pointer flex flex-col items-center justify-center group">
-            <img id="previewB" class="hidden w-full h-full object-cover" alt="選項 B 預覽">
-            <div id="placeholderB" class="text-center p-3">
-              <div class="w-12 h-12 mx-auto rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-amber-300 mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-camera text-xl"></i>
+
+          <!-- 選項 B -->
+          <div class="flex flex-col">
+            <label for="fileInputB" class="photo-slot rounded-2xl overflow-hidden relative flex flex-col items-center justify-center cursor-pointer group">
+              <img id="previewB" class="hidden w-full h-full object-cover" alt="選項 B 預覽" />
+              <div id="placeholderB" class="text-center p-3">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                  📷
+                </div>
+                <span class="block text-sm font-bold text-cyan-300">選項 B 拍照</span>
+                <span class="block text-[11px] text-blue-200/60 mt-0.5">點擊開啟相機/相簿</span>
               </div>
-              <p class="text-xs sm:text-sm font-bold text-amber-100">點擊拍照 / 選圖</p>
-              <p class="text-[10px] text-indigo-300 mt-0.5">自動裁切 1:1 正方形</p>
-            </div>
-          </label>
-          <input id="fileInputB" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'B')">
-          
-          <input id="labelB" type="text" maxlength="20" placeholder="B 名稱 (選填)" 
-            class="mt-2 w-full bg-indigo-950/70 border border-amber-300/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-center text-white placeholder-indigo-300/50 focus:outline-none focus:border-amber-400">
-        </div>
-      </div>
-
-      <!-- 精確截止時間設定 (幾點幾分) -->
-      <div class="mb-6 bg-indigo-950/60 border border-amber-400/30 rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-2">
-          <label class="text-amber-200 text-sm font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-hourglass-half text-amber-400"></i> 魔法鐘聲截止時間
-          </label>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="setQuickDeadline(5)" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 hover:bg-amber-400/30">+5分</button>
-            <button type="button" onclick="setQuickDeadline(30)" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 hover:bg-amber-400/30">+30分</button>
-            <button type="button" onclick="setQuickDeadline(60)" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-200 hover:bg-amber-400/30">+1小時</button>
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 text-xs font-black shadow">
+                B
+              </span>
+            </label>
+            <input type="file" id="fileInputB" accept="image/*" capture="environment" onchange="handleImageSelect(event, 'B')" />
+            <input 
+              type="text" 
+              id="labelBInput" 
+              placeholder="選項 B 名稱 (選填)" 
+              maxlength="20"
+              class="mt-2 px-3 py-2 text-xs rounded-xl bg-[#0a1128]/80 border border-white/15 text-center text-white placeholder-blue-300/40 focus:outline-none focus:border-cyan-400"
+            />
           </div>
+
         </div>
-        <input id="deadlineInput" type="datetime-local" 
-          class="w-full bg-indigo-900/70 border border-amber-300/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400 [color-scheme:dark]">
-        <p class="text-[11px] text-indigo-300 mt-1.5">時間一到，系統將自動鎖定投票並揭曉皇冠得主！</p>
       </div>
 
-      <!-- 送出按鈕 -->
-      <button id="createPollBtn" onclick="submitCreatePoll()" class="w-full magic-gold-btn py-3.5 rounded-2xl font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-2">
-        <i class="fa-solid fa-wand-sparkles"></i>
-        <span>施法建立專屬投票連結</span>
+      <!-- 步驟 3：精確截止時間 -->
+      <div class="mb-6">
+        <label class="block text-sm font-bold text-amber-200 mb-1.5">
+          ⏳ 3. 魔法鐘響截止時間 (幾點幾分自動開票)
+        </label>
+        <input 
+          type="datetime-local" 
+          id="deadlineInput"
+          class="w-full px-4 py-3 rounded-2xl bg-[#0a1128]/80 border border-amber-300/40 text-white focus:outline-none focus:border-amber-300 [color-scheme:dark]"
+        />
+        <div class="flex gap-2 mt-2">
+          <button type="button" onclick="setQuickDeadline(5)" class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-amber-400/20 text-amber-200 border border-amber-300/30 transition">+5 分鐘</button>
+          <button type="button" onclick="setQuickDeadline(30)" class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-amber-400/20 text-amber-200 border border-amber-300/30 transition">+30 分鐘</button>
+          <button type="button" onclick="setQuickDeadline(60)" class="text-xs px-3 py-1 rounded-full bg-white/10 hover:bg-amber-400/20 text-amber-200 border border-amber-300/30 transition">+1 小時</button>
+        </div>
+      </div>
+
+      <!-- 建立按鈕 -->
+      <button 
+        id="createPollBtn" 
+        onclick="submitCreatePoll()" 
+        class="w-full py-4 rounded-2xl btn-disney-gold font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-2">
+        <span>🪄 施展魔法並產生投票連結</span>
       </button>
     </section>
 
-
     <!-- ========================================== -->
-    <!-- 畫面 2：投票與開票結果頁 (Vote / Result View)  -->
+    <!-- 視圖 2：投票與開票室 (Poll & Result View)    -->
     <!-- ========================================== -->
-    <section id="voteView" class="hidden space-y-4">
+    <section id="pollView" class="hidden space-y-4">
       
-      <!-- 分享網址橫幅 -->
-      <div class="magic-card rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-200 truncate w-full sm:w-auto">
-          <i class="fa-solid fa-link text-amber-400 shrink-0"></i>
-          <span class="font-bold shrink-0">專屬代碼：</span>
-          <span id="displayPollId" class="font-mono bg-indigo-950 px-2 py-0.5 rounded text-amber-300 select-all">---</span>
+      <!-- 分享連結卡片 (剛建立時或隨時可複製) -->
+      <div class="magic-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <div class="overflow-hidden">
+          <p class="text-[11px] text-amber-300 font-bold">🔗 專屬魔法邀請連結 (傳給朋友投票)</p>
+          <p id="shareUrlText" class="text-xs text-blue-100 truncate font-mono mt-0.5">https://...</p>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <button onclick="copyShareLink()" class="magic-gold-btn px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-share-nodes"></i> 複製分享連結
-          </button>
-          <button onclick="resetToCreate()" class="magic-outline-btn px-3 py-1.5 rounded-xl text-xs font-bold">
-            <i class="fa-solid fa-plus"></i> 開新投票
-          </button>
-        </div>
+        <button 
+          onclick="copyShareUrl()" 
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 text-xs font-bold transition active:scale-95">
+          📋 複製連結
+        </button>
       </div>
 
-      <!-- 主投票卡片 -->
-      <div class="magic-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+      <!-- 主投票/開票卡片 -->
+      <div class="magic-card rounded-3xl p-5 sm:p-7">
         
-        <!-- 狀態與倒數計時器 -->
-        <div class="flex flex-col items-center justify-center mb-4">
-          <div id="statusBadge" class="px-4 py-1 rounded-full text-xs font-black tracking-wider bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 mb-2 flex items-center gap-1.5">
+        <!-- 狀態標籤與倒數計時器 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+          <span id="pollStatusBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>魔法投票進行中</span>
-          </div>
-
-          <!-- 即時倒數鐘 -->
-          <div id="countdownBox" class="bg-indigo-950/90 border border-amber-400/40 rounded-2xl px-5 py-2 text-center shadow-inner">
-            <p class="text-[10px] text-amber-200/80 uppercase tracking-widest">距離午夜鐘聲（自動開票）</p>
-            <p id="countdownTimer" class="font-mono text-xl sm:text-2xl font-black text-amber-300 tracking-wider mt-0.5">--:--:--</p>
+            投票進行中
+          </span>
+          <div class="text-right">
+            <span class="text-[11px] text-blue-200/70 block">距離午夜鐘響開票</span>
+            <span id="countdownText" class="font-mono text-base sm:text-lg font-black text-amber-300">00:00:00</span>
           </div>
         </div>
 
         <!-- 投票題目 -->
-        <h2 id="displayTitle" class="text-xl sm:text-2xl font-black text-center text-white mb-6 leading-snug">
+        <h2 id="displayPollTitle" class="text-xl sm:text-2xl font-black text-center text-white mb-5 leading-snug">
           載入魔法題目中...
         </h2>
 
-        <!-- 選項 A vs B 對決區 -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-5 relative">
+        <!-- A / B 選項展示區 -->
+        <div class="grid grid-cols-2 gap-3.5 sm:gap-5">
           
-          <!-- VS 徽章 -->
-          <div class="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 border-2 border-white flex items-center justify-center shadow-xl">
-            <span class="font-castle font-black text-indigo-950 text-xs sm:text-sm">VS</span>
-          </div>
-
           <!-- 選項 A 卡片 -->
-          <div id="cardA" onclick="castVote('A')" class="vote-option-card bg-indigo-950/60 rounded-2xl p-2.5 sm:p-3.5 cursor-pointer flex flex-col
+          <div id="cardA" onclick="castVote('A')" class="vote-option-card rounded-2xl bg-[#0a1128]/80 overflow-hidden cursor-pointer relative flex flex-col">
+            <!-- 獲勝皇冠 (開票後顯示) -->
+            <div id="crownA" class="hidden absolute top-2 right-2 z-20 text-3xl float-crown drop-shadow-[0_2px_8px_rgba(255,209,102,0.9)]">
+              👑
+            </div>
+            <div class="relative aspect-square w-full bg-slate
