@@ -3,43 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>✨ 魔法王國二選一投票所 | Disney Magic Poll</title>
-  
+  <title>✨ 魔法二選一決策器 | Disney Style Poll</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: 圓潤童話英文字體 + 繁體中文圓體 -->
+  <!-- Google Fonts: 圓潤童話感字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Canvas Confetti (開票慶祝彩帶) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            disney: {
+              night: '#0B132B',
+              royal: '#1C2541',
+              magic: '#3A506B',
+              gold: '#FFD166',
+              goldDark: '#F4A261',
+              crimson: '#EF476F',
+              sky: '#4CC9F0',
+              cream: '#FFFDF7'
+            }
+          },
+          animation: {
+            'float': 'float 3s ease-in-out infinite',
+            'twinkle': 'twinkle 2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            twinkle: {
+              '0%': { opacity: 0.4, transform: 'scale(0.95)' },
+              '100%': { opacity: 1, transform: 'scale(1.08)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
 
   <style>
-    :root {
-      --disney-navy: #0a1128;
-      --disney-royal: #1c2e6b;
-      --disney-gold: #ffd166;
-      --disney-gold-dark: #f4a261;
-      --disney-pink: #ff758f;
-      --disney-cyan: #4cc9f0;
-    }
-
     body {
-      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-      background: radial-gradient(circle at 50% 0%, #243b82 0%, #0d1636 55%, #060a1a 100%);
-      color: #ffffff;
+      background: radial-gradient(circle at top, #1d3557 0%, #0b132b 65%, #070b19 100%);
       min-height: 100vh;
+      color: #1e293b;
       overflow-x: hidden;
-      position: relative;
     }
 
-    /* 背景魔法星塵動畫 */
-    .starfield {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
+    /* 背景星光粒子效果 */
+    .magic-stars {
       background-image: 
-        radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 80px 120px, #ffd166, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 150px 80px, #a8dadc, rgba(0,0,0,0)),
-        radial-gradient(2.5px 2.5px at
+        radial-gradient(2px 2px at 20px 30px, #FFD166, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 90px 40px, #4CC9F0, rgba(0,0,0,0)),
+        radial-gradient(2.5px 2.5px at 160px 120px, #FFD166, rgba(0,0,0,0)),
