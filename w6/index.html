@@ -298,7 +298,7 @@
     // ==========================================
     // 1. 核心設定與狀態變數
     // ==========================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyYITGxJylgCg0Nmktsic7BmWwYUYmLNcfUnNe4GeN2enxi0edncqs5kmh5iaduJ-T-/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycby2Av_xfmmbRq7_rs4nlRuIm0ZJZilnaaoK7REmbpxurqsjWmem_N59XeJKfjqQzEVG/exec";
 
     let imgADataUrl = "";
     let imgBDataUrl = "";
@@ -318,7 +318,6 @@
       document.getElementById("createBtn").addEventListener("click", handleCreatePoll);
       document.getElementById("adminEasterEggBtn").addEventListener("click", handleAdminReveal);
 
-      // 對齊 GAS doGet(e): e.parameter.poll
       const urlParams = new URLSearchParams(window.location.search);
       const pollId = urlParams.get("poll");
       if (pollId) {
@@ -347,7 +346,7 @@
 
         img.onload = () => {
           try {
-            const targetSize = 800; // 對齊課程規格 800px
+            const targetSize = 800;
             const canvas = document.createElement("canvas");
             canvas.width = targetSize;
             canvas.height = targetSize;
@@ -362,7 +361,6 @@
 
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
 
-            // 產生完整 DataURL (含 data:image/jpeg;base64,)，對齊 GAS saveImageToDrive 的 split(',')
             const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
             callback(compressedDataUrl);
 
@@ -391,7 +389,7 @@
     }
 
     // ==========================================
-    // 4. 建立投票 (完全對齊你的 GAS doPost create)
+    // 4. 建立投票 (POST 到 GAS)
     // ==========================================
     async function handleCreatePoll() {
       const title = document.getElementById("pollQuestion").value.trim();
@@ -406,13 +404,11 @@
         return showToast("⏰ 截止時間必須晚於現在喔！");
       }
 
-      // 產生專屬 pollId (格式: P + 時間戳記 + 隨機碼)
       const generatedPollId = "P" + Date.now().toString(36).toUpperCase() + Math.floor(10 + Math.random() * 90);
 
       showLoading("正在將兩張魔法照片存入 Google Drive...");
 
       try {
-        // 完全對應你的 GAS 欄位：action, pollId, title, imgA, imgB, deadline
         const payload = {
           action: "create",
           pollId: generatedPollId,
@@ -455,7 +451,7 @@
     }
 
     // ==========================================
-    // 5. 載入投票資料 (完全對齊 GAS doGet: ?poll=...)
+    // 5. 載入投票資料 (GET 從 GAS)
     // ==========================================
     async function loadPoll(pollId, silent = false) {
       currentPollId = pollId;
@@ -492,7 +488,6 @@
       document.getElementById("imgB").src = poll.imgB;
 
       const deadlineMs = poll.deadline ? new Date(poll.deadline).getTime() : Infinity;
-      // 對齊 GAS 的狀態字眼："revealed"
       const isRevealed = poll.status === "revealed" || Date.now() >= deadlineMs;
 
       if (isRevealed) {
@@ -582,7 +577,7 @@
     }
 
     // ==========================================
-    // 7. 進行投票 (對齊 GAS doPost vote)
+    // 7. 進行投票
     // ==========================================
     function checkLocalVotedState() {
       const votedChoice = localStorage.getItem(`voted_${currentPollId}`);
@@ -636,7 +631,7 @@
     }
 
     // ==========================================
-    // 8. 右上角隱藏彩蛋：房主提前開票 (對齊 GAS action: "reveal")
+    // 8. 右上角隱藏彩蛋：房主提前開票
     // ==========================================
     async function handleAdminReveal() {
       if (!currentPollId) {
