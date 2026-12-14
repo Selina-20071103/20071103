@@ -124,17 +124,6 @@
             left: 100%;
         }
 
-        /* 未解鎖按鈕風格 */
-        .locked-card {
-            background: var(--disabled-gray);
-            border: 2px dashed #c0bba8;
-            color: #8c857b;
-            opacity: 0.75;
-            cursor: not-allowed;
-            user-select: none;
-            position: relative;
-        }
-
         /* 木紋質感頂頭條 */
         .wood-header {
             background: linear-gradient(135deg, #4a3b32, #2b211b);
@@ -150,7 +139,7 @@
     <!-- 頂部和風竹簾裝飾條 -->
     <div class="w-full max-w-5xl wood-header rounded-t-2xl p-3 text-center text-amber-100/90 text-sm tracking-widest shadow-md z-10 flex items-center justify-between px-6">
         <span><i class="fa-solid fa-fan text-amber-400 mr-2"></i>WEB DESIGN PORTFOLIO</span>
-        <span>令和年課業闖關記錄</span>
+        <span>令和年課業闖關記錄 ‧ 全關卡制霸</span>
     </div>
 
     <main class="w-full max-w-5xl bg-white/60 backdrop-blur-md rounded-b-2xl border border-amber-900/10 p-6 md:p-10 shadow-xl z-10 my-auto">
@@ -185,10 +174,10 @@
             </div>
         </section>
 
-        <!-- 16 個關卡按鈕網格 (響應式) -->
+        <!-- 16 個關卡按鈕網格 (全解鎖) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             
-            <!-- Week 1 - 已解鎖 -->
+            <!-- Week 1 -->
             <a href="w1/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-emerald-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -206,7 +195,7 @@
                 </div>
             </a>
 
-            <!-- Week 2 - 已解鎖 -->
+            <!-- Week 2 -->
             <a href="w2/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-rose-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-rose-700 bg-rose-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -224,7 +213,7 @@
                 </div>
             </a>
 
-            <!-- Week 3 - 已解鎖 -->
+            <!-- Week 3 -->
             <a href="w3/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-amber-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -242,7 +231,7 @@
                 </div>
             </a>
 
-            <!-- Week 4 - 已解鎖 -->
+            <!-- Week 4 -->
             <a href="w4/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-indigo-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-indigo-700 bg-indigo-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -260,7 +249,7 @@
                 </div>
             </a>
 
-            <!-- Week 5 - 已解鎖 -->
+            <!-- Week 5 -->
             <a href="w5/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-sky-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -278,7 +267,7 @@
                 </div>
             </a>
 
-            <!-- Week 6 - 已解鎖 -->
+            <!-- Week 6 -->
             <a href="w6/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-purple-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-purple-700 bg-purple-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -296,7 +285,7 @@
                 </div>
             </a>
 
-            <!-- Week 7 - 已解鎖 -->
+            <!-- Week 7 -->
             <a href="w7/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-teal-600">
                 <div class="flex justify-between items-start">
                     <span class="text-xs font-bold text-teal-700 bg-teal-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -315,112 +304,16 @@
             </a>
 
             <!-- Week 8 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
+            <a href="w8/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-orange-600">
                 <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 8</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 9 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 9</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 10 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 10</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 11 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 11</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 12 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 12</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 13 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 13</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 14 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 14</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 15 -->
-            <div class="locked-card rounded-xl p-5 flex flex-col justify-between h-32">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-stone-600 bg-stone-300/80 px-2 py-0.5 rounded-full">Week 15</span>
-                    <span class="text-base">🔒</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-stone-600">尚未解鎖</h3>
-                    <p class="text-xs text-stone-500 mt-1">任務準備中...</p>
-                </div>
-            </div>
-
-            <!-- Week 16 - 已解鎖 -->
-            <a href="w16/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-amber-700">
-                <div class="flex justify-between items-start">
-                    <span class="text-xs font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <i class="fa-solid fa-circle-check text-[10px]"></i> Week 16
+                    <span class="text-xs font-bold text-orange-700 bg-orange-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-[10px]"></i> Week 8
                     </span>
-                    <i class="fa-solid fa-calculator text-amber-700 group-hover:scale-125 transition-transform duration-300"></i>
+                    <i class="fa-solid fa-code text-orange-600 group-hover:scale-125 transition-transform duration-300"></i>
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-slate-800 group-hover:text-amber-800 transition-colors">
-                        薪資計算表
+                        進階網頁實作
                     </h3>
                     <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
                         點擊進入關卡 <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
@@ -428,39 +321,41 @@
                 </div>
             </a>
 
-        </section>
-    </main>
+            <!-- Week 9 -->
+            <a href="w9/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-cyan-600">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold text-cyan-700 bg-cyan-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-[10px]"></i> Week 9
+                    </span>
+                    <i class="fa-solid fa-laptop-code text-cyan-600 group-hover:scale-125 transition-transform duration-300"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 group-hover:text-amber-800 transition-colors">
+                        進階網頁實作
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                        點擊進入關卡 <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+                    </p>
+                </div>
+            </a>
 
-    <!-- 頁尾宣告 -->
-    <footer class="mt-8 text-center text-xs text-amber-900/60 z-10 tracking-wider">
-        <p>© 余宜蒨作品集入口 ‧ Web Development Course</p>
-    </footer>
+            <!-- Week 10 -->
+            <a href="w10/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group border-l-4 border-l-pink-600">
+                <div class="flex justify-between items-start">
+                    <span class="text-xs font-bold text-pink-700 bg-pink-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-[10px]"></i> Week 10
+                    </span>
+                    <i class="fa-solid fa-palette text-pink-600 group-hover:scale-125 transition-transform duration-300"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-800 group-hover:text-amber-800 transition-colors">
+                        進階網頁實作
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                        點擊進入關卡 <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition-transform"></i>
+                    </p>
+                </div>
+            </a>
 
-    <script>
-        // 生成飄落櫻花
-        function createSakura() {
-            const container = document.getElementById('sakura-box');
-            const petalCount = 15;
-
-            for (let i = 0; i < petalCount; i++) {
-                const petal = document.createElement('div');
-                petal.classList.add('petal');
-                
-                // 隨機尺寸與位置
-                const size = Math.random() * 8 + 8;
-                petal.style.width = `${size}px`;
-                petal.style.height = `${size + 4}px`;
-                petal.style.left = `${Math.random() * 100}%`;
-                
-                // 隨機動畫延遲與時間
-                petal.style.animationDuration = `${Math.random() * 5 + 7}s`;
-                petal.style.animationDelay = `${Math.random() * 5}s`;
-                
-                container.appendChild(petal);
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', createSakura);
-    </script>
-</body>
-</html>
+            <!-- Week 11 -->
+            <a href="w11/index.html" class="unlocked-card rounded-xl p-5 flex flex-col justify-between h-32 group
