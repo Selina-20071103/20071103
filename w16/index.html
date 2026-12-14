@@ -1,4 +1,4 @@
-V=<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -759,47 +759,41 @@ V=<!DOCTYPE html>
 
     <script>
         // ==========================================
-        // 狀態管理與初始資料
+        // 個人薪資計算機狀態變數初始化
         // ==========================================
-        let currentMode = 'hourly'; // 'hourly' | 'monthly'
-        
-        // 預設加項與扣項
-        let bonusItems = [
-            { id: 1, name: '交通津貼', amount: 0 }
-        ];
-        
-        let deductionItems = [
-            { id: 101, name: '勞保費自付額', amount: 0 },
-            { id: 102, name: '健保費自付額', amount: 0 }
-        ];
-
-        // 每日工時紀錄 (從 localStorage 讀取)
+        let currentMode = 'hourly';
+        let bonusItems = [];
+        let deductionItems = [];
         let dailyLogs = JSON.parse(localStorage.getItem('toystory_daily_logs') || '[]');
 
         // ==========================================
-        // 三商巧福楠梓店 (店號447) 12/14(一)~12/20(日) 完整手寫班表資料庫
+        // 三商巧福楠梓店 (店號447) 12/14(一)~12/20(日) 完整手寫班表資料庫 (已人工精準校對 17 位姓名)
         // ==========================================
+        const ROSTER_DATA_VERSION = 'v3_corrected_names_and_vars';
         const DEFAULT_NANZI_ROSTER = [
             { id: 1,  name: '吳佳蓉', days: ['9.5-13.5/14-19.5', '9.5-13.5/14-19.5', '9.5-13.5/14-19.5', '9.5-13.5/14-19.5', 'x', '9.5-13.5/14-19.5', 'x'], rate: 196, bonus: 0, note: '' },
             { id: 2,  name: '陳吟樺', days: ['x', '9.5-13.5/14-18', '9.5-13.5/14-18', '9.5-13.5/14-18', '9.5-13.5/14-18', 'x', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 3,  name: '謝沛瑩', days: ['9.5-13.5/14-18', 'x', '10-14', 'x', '10-14/14.5-18', '10-14', '9.5-13.5/14-18'], rate: 196, bonus: 0, note: '' },
+            { id: 3,  name: '謝佩螢', days: ['9.5-13.5/14-18', 'x', '10-14', 'x', '10-14/14.5-18', '10-14', '9.5-13.5/14-18'], rate: 196, bonus: 0, note: '' },
             { id: 4,  name: '吳凱霖', days: ['x', '18-21.5', '18-21', 'x', '18-21.5', '18-21.5', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 5,  name: '王肇崧', days: ['17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', '17-20', 'x', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 6,  name: '林妤君', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '本週未排班' },
-            { id: 7,  name: '卓明璇', days: ['x', 'x', '18-21.5', '17.5-21.5', '12-14', '12-14/14.5-18', '18-21.5'], rate: 196, bonus: 0, note: '' },
+            { id: 5,  name: '王榮崧', days: ['17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', '17-20', 'x', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 6,  name: '林妍君', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '本週未排班' },
+            { id: 7,  name: '卓姵璇', days: ['x', 'x', '18-21.5', '17.5-21.5', '12-14', '12-14/14.5-18', '18-21.5'], rate: 196, bonus: 0, note: '' },
             { id: 8,  name: '王亮維', days: ['x', '18-21.5', 'x', 'x', '17.5-21.5', '14.5-18/18-21.5', 'x'], rate: 196, bonus: 0, note: '12/15、12/18、12/19 有⭕50記號' },
             { id: 9,  name: '吳鈺婷', days: ['18-21.5', 'x', '15.5-19.5', 'x', 'x', '11-14/17.5-21.5', '11-14/14.5-18'], rate: 196, bonus: 0, note: '12/16 旁有⭕4記號' },
-            { id: 10, name: '詹玉珊', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '本週全休' },
-            { id: 11, name: '段柏佑', days: ['18-21.5', '18-21.5', 'x', 'x', '18-21.5', '17.5-21.5', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 10, name: '申屠玉珊', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '本週全休' },
+            { id: 11, name: '賴柏佑', days: ['18-21.5', '18-21.5', 'x', 'x', '18-21.5', '17.5-21.5', 'x'], rate: 196, bonus: 0, note: '' },
             { id: 12, name: '陳韻如', days: ['x', '11-14', '11-14', '10-14', 'x', 'x', '11-14.5/17-20'], rate: 196, bonus: 0, note: '' },
             { id: 13, name: '蔡長育', days: ['10-14', '10-14', '17.5-21.5', '18-21.5', 'x', 'x', '10-14/17.5-21.5'], rate: 196, bonus: 0, note: '' },
-            { id: 14, name: '翁菁',   days: ['17.5-21.5', '17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
+            { id: 14, name: '余宜蒨', days: ['17.5-21.5', '17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
             { id: 15, name: '林冠旗', days: ['x', 'x', '18-21.5', '18-21.5', '19-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
             { id: 16, name: '賴柏仲', days: ['18-21', '18-21', '16-20', '17.5-21.5', 'x', '18-21.5', 'x'], rate: 196, bonus: 0, note: '12/17 旁有⭕50記號' },
             { id: 17, name: '陳敏慧', days: ['x', 'x', 'x', 'x', 'x', '10-14/17-20', 'x'], rate: 196, bonus: 0, note: '' }
         ];
 
-        let storeRoster = JSON.parse(localStorage.getItem('toystory_nanzi_roster') || 'null') || JSON.parse(JSON.stringify(DEFAULT_NANZI_ROSTER));
+        const savedVersion = localStorage.getItem('toystory_nanzi_roster_ver');
+        let storeRoster = (savedVersion === ROSTER_DATA_VERSION && JSON.parse(localStorage.getItem('toystory_nanzi_roster') || 'null'))
+            || JSON.parse(JSON.stringify(DEFAULT_NANZI_ROSTER));
+        localStorage.setItem('toystory_nanzi_roster_ver', ROSTER_DATA_VERSION);
 
         // ==========================================
         // 初始化網頁
@@ -929,7 +923,7 @@ V=<!DOCTYPE html>
                                 <span class="text-[11px] font-black text-gray-400">${idx + 1}.</span>
                                 <input type="text" value="${emp.name}" 
                                     onchange="updateEmpField(${emp.id}, 'name', this.value)"
-                                    class="font-black text-sm text-[#2B2D42] w-20 bg-transparent border-b border-transparent focus:border-[#2B2D42] focus:outline-none">
+                                    class="font-black text-sm text-[#2B2D42] w-24 bg-transparent border-b border-transparent hover:border-gray-300 focus:border-[#2B2D42] focus:outline-none">
                             </div>
                             ${emp.note ? `<div class="text-[10px] font-bold text-forky-red leading-tight mt-0.5" title="${emp.note}">📌 ${emp.note}</div>` : ''}
                         </td>
@@ -1045,6 +1039,7 @@ V=<!DOCTYPE html>
         }
 
         function saveRoster() {
+            localStorage.setItem('toystory_nanzi_roster_ver', ROSTER_DATA_VERSION);
             localStorage.setItem('toystory_nanzi_roster', JSON.stringify(storeRoster));
         }
 
