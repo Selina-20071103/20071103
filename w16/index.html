@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+0;700;90<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,7 @@
     <!-- 引入 Google Fonts 圓體與繁體中文字型 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
     <!-- 引入 Tesseract.js 進行前端班表圖片 OCR 辨識 -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     
@@ -339,43 +339,108 @@
                             + 新增員工列
                         </button>
                         <button type="button" onclick="toggleBatchImportModal()" class="toy-btn bg-bopeep-pink text-[#2B2D42] text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl">
-                            📋 貼上新班表一鍵解析
+                            📸 上傳/貼上班表照片一鍵解析
+                        </button>
+                        <button type="button" id="btn-toggle-edit-mode" onclick="toggleRosterEditMode()" class="toy-btn bg-bopeep-blue text-[#2B2D42] text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl">
+                            ✏️ 開啟班表微調模式
                         </button>
                         <button type="button" onclick="resetDefaultRoster()" class="text-xs font-bold text-gray-500 hover:text-forky-red underline px-2 py-1">
                             🔄 恢復 12/14~12/20 原始班表
                         </button>
                     </div>
-
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="copyRosterSummary()" class="toy-btn bg-buzz-purple text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl flex items-center gap-1.5">
-                            <span>📲</span>
-                            <span>複製全店薪資總表貼 LINE</span>
+                        <button type="button" onclick="copyRosterSummary()" class="toy-btn bg-buzz-purple text-white text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl">
+                            📋 複製全店總表貼 LINE
                         </button>
-                        <button type="button" onclick="exportRosterCSV()" class="toy-btn bg-woody-denim text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl flex items-center gap-1.5">
-                            <span>📥</span>
-                            <span>匯出 Excel (CSV)</span>
+                        <button type="button" onclick="exportRosterCSV()" class="toy-btn bg-white text-[#2B2D42] text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl">
+                            📥 匯出 Excel (CSV)
                         </button>
                     </div>
                 </div>
 
-                <!-- 摺疊區：智慧班表文字一鍵貼上解析器（以後新班表也能一鍵算！） -->
-                <div id="batch-import-panel" class="hidden mt-4 bg-pink-50 border-2 border-[#2B2D42] rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-black text-sm sm:text-base text-[#2B2D42]">
-                            ✨ 新一週班表一鍵貼上解析器（以後換新班表直接貼這裡！）
+                <!-- 摺疊區：智慧班表照片 / 文字一鍵解析器 -->
+                <div id="batch-import-panel" class="hidden mt-4 bg-pink-50 border-2 border-[#2B2D42] rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b-2 border-dashed border-[#2B2D42]/20 pb-2.5">
+                        <h3 class="font-black text-base sm:text-lg text-[#2B2D42] flex items-center gap-2">
+                            <span>📸</span>
+                            <span>新一週班表一鍵解析器（支援照片直接辨識！）</span>
                         </h3>
-                        <button type="button" onclick="toggleBatchImportModal()" class="text-xs font-black text-gray-500 hover:text-black">✕ 收起</button>
+                        <button type="button" onclick="toggleBatchImportModal()" class="text-xs font-black bg-white px-2.5 py-1 rounded-lg border border-[#2B2D42] text-gray-600 hover:text-black">✕ 收起</button>
                     </div>
-                    <p class="text-xs text-gray-700 font-medium leading-relaxed">
-                        格式說明：每行一位員工，用冒號 <code class="bg-white px-1 border rounded">:</code> 分隔姓名，7天班別用逗號 <code class="bg-white px-1 border rounded">,</code> 隔開（兩段班請用斜線 <code class="bg-white px-1 border rounded">/</code> 連接，休假填 <code class="bg-white px-1 border rounded">x</code>）。
-                    </p>
-                    <textarea id="batch-import-text" rows="5" class="toy-input w-full p-3 text-xs sm:text-sm font-mono bg-white" placeholder="範例：
+
+                    <!-- 雙模式切換：照片 AI 辨識 vs 文字貼上 -->
+                    <div class="flex gap-2">
+                        <button type="button" id="import-tab-image" onclick="switchImportTab('image')" class="toy-btn bg-carnival-red text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl">
+                            🖼️ 上傳 / 貼上班表照片 (推薦)
+                        </button>
+                        <button type="button" id="import-tab-text" onclick="switchImportTab('text')" class="toy-btn bg-white text-[#2B2D42] text-xs sm:text-sm font-black px-4 py-2 rounded-xl">
+                            📝 純文字格式貼上
+                        </button>
+                    </div>
+
+                    <!-- 模式 1：班表照片上傳 / Ctrl+V 貼上區 -->
+                    <div id="import-panel-image" class="space-y-3">
+                        <div id="image-dropzone" tabindex="0"
+                            onclick="document.getElementById('roster-image-input').click()"
+                            ondragover="event.preventDefault(); this.classList.add('bg-yellow-100', 'border-forky-red');"
+                            ondragleave="this.classList.remove('bg-yellow-100', 'border-forky-red');"
+                            ondrop="handleRosterImageDrop(event)"
+                            class="border-3 border-dashed border-[#2B2D42] bg-white hover:bg-amber-50/70 rounded-2xl p-6 text-center cursor-pointer transition-colors relative">
+                            
+                            <input type="file" id="roster-image-input" accept="image/*" class="hidden" onchange="handleRosterImageSelect(event)">
+                            
+                            <!-- 未選擇圖片時的提示 -->
+                            <div id="image-upload-prompt" class="space-y-2">
+                                <div class="text-4xl">📷✨</div>
+                                <div class="font-black text-sm sm:text-base text-[#2B2D42]">
+                                    點擊選擇班表照片、拖曳圖片至此，或直接按 <kbd class="bg-woody-yellow px-2 py-0.5 rounded border border-[#2B2D42] text-xs">Ctrl + V</kbd> 貼上截圖！
+                                </div>
+                                <p class="text-xs font-bold text-gray-500">
+                                    支援手寫紙本班表、電腦排班表截圖（自動辨識姓名、兩段班 9.5-13.5/14-19.5 與休假 x）
+                                </p>
+                            </div>
+
+                            <!-- 已選擇圖片後的預覽區 -->
+                            <div id="image-preview-wrapper" class="hidden space-y-3">
+                                <img id="roster-image-preview" src="" alt="班表預覽" class="max-h-64 mx-auto rounded-xl border-2 border-[#2B2D42] shadow-md object-contain">
+                                <div class="flex items-center justify-center gap-2">
+                                    <span id="image-file-name" class="text-xs font-black text-woody-denim bg-sky-100 px-3 py-1 rounded-full border border-[#2B2D42]">已載入圖片</span>
+                                    <button type="button" onclick="event.stopPropagation(); clearRosterImage()" class="text-xs font-black text-forky-red underline hover:text-red-700">更換其他照片</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI 辨識進度提示條 -->
+                        <div id="image-ocr-loading" class="hidden bg-woody-yellow/40 border-2 border-[#2B2D42] rounded-xl p-3.5 flex items-center justify-center gap-3">
+                            <svg class="animate-spin h-5 w-5 text-forky-red" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span class="font-black text-xs sm:text-sm text-[#2B2D42]">🤠 玩具小幫手正在仔細辨識班表手寫字跡與時段，請稍候約 5～10 秒...</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-bold text-gray-600">💡 辨識完成後，表格內若有微調需求可直接點擊修改！</span>
+                            <button type="button" id="btn-analyze-image" onclick="analyzeRosterImageWithAI()" class="toy-btn bg-buzz-green text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl flex items-center gap-2">
+                                <span>🚀</span>
+                                <span>立即辨識圖片並計算全店薪資</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 模式 2：純文字格式貼上區 (保留備用) -->
+                    <div id="import-panel-text" class="hidden space-y-3">
+                        <p class="text-xs text-gray-700 font-medium leading-relaxed">
+                            格式說明：每行一位員工，用冒號 <code class="bg-white px-1 border rounded">:</code> 分隔姓名，7天班別用逗號 <code class="bg-white px-1 border rounded">,</code> 隔開（兩段班請用斜線 <code class="bg-white px-1 border rounded">/</code> 連接，休假填 <code class="bg-white px-1 border rounded">x</code>）。
+                        </p>
+                        <textarea id="batch-import-text" rows="5" class="toy-input w-full p-3 text-xs sm:text-sm font-mono bg-white" placeholder="範例：
 王小明: 9.5-13.5/14-18, x, 18-21.5, 17.5-21.5, x, 10-14, 18-21.5
 陳小華: x, 11-14, 11-14, 10-14, x, x, 14-20"></textarea>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" onclick="parseBatchRosterText()" class="toy-btn bg-buzz-green text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl">
-                            🚀 立即解析並計算全店薪資
-                        </button>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="parseBatchRosterText()" class="toy-btn bg-buzz-green text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl">
+                                🚀 立即解析並計算全店薪資
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -387,7 +452,7 @@
                         📅 楠梓店 12/14(一) ～ 12/20(日) 每日班別與薪資明細表
                     </span>
                     <span class="text-xs font-bold text-woody-denim bg-white/80 px-2.5 py-1 rounded-full border border-[#2B2D42]">
-                        ※ 標有 ⭕50 / ⭕4 為原班表手寫圓圈記號（已列於備註供核對）
+                        💡 點擊班別旁的 <span class="text-forky-red font-black">✏️</span> 可開啟快速時段微調器！
                     </span>
                 </div>
 
@@ -749,6 +814,85 @@
         </div>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- 彈出視窗：班表單格快速微調器 (點擊班別旁的 ✏️ 開啟)                    -->
+    <!-- ===================================================================== -->
+    <div id="shift-editor-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="toy-card bg-bopeep-cream max-w-md w-full p-5 sm:p-6 space-y-4 relative">
+            <div class="flex items-center justify-between border-b-2 border-[#2B2D42] pb-3">
+                <div>
+                    <span class="text-xs font-black bg-woody-yellow px-2 py-0.5 rounded border border-[#2B2D42]">✏️ 班表快速微調</span>
+                    <h3 id="modal-shift-title" class="text-lg sm:text-xl font-black text-[#2B2D42] mt-1">
+                        吳佳蓉 - 12/14 (一)
+                    </h3>
+                </div>
+                <button type="button" onclick="closeShiftEditor()" class="w-8 h-8 rounded-full bg-white border-2 border-[#2B2D42] font-black text-gray-600 hover:text-black flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- 常用班別一鍵快選按鈕 -->
+            <div>
+                <label class="block text-xs font-black text-gray-600 mb-1.5">⚡ 一鍵套用常用班別：</label>
+                <div class="grid grid-cols-3 gap-2 text-xs font-black">
+                    <button type="button" onclick="applyPresetShift('x')" class="toy-btn bg-gray-100 hover:bg-gray-200 py-2 px-2 rounded-xl text-gray-600">🛌 休假 (x)</button>
+                    <button type="button" onclick="applyPresetShift('10-14')" class="toy-btn bg-white hover:bg-amber-50 py-2 px-2 rounded-xl">☀️ 10-14 (4h)</button>
+                    <button type="button" onclick="applyPresetShift('11-14')" class="toy-btn bg-white hover:bg-amber-50 py-2 px-2 rounded-xl">☀️ 11-14 (3h)</button>
+                    <button type="button" onclick="applyPresetShift('17.5-21.5')" class="toy-btn bg-white hover:bg-amber-50 py-2 px-2 rounded-xl">🌙 17.5-21.5 (4h)</button>
+                    <button type="button" onclick="applyPresetShift('18-21.5')" class="toy-btn bg-white hover:bg-amber-50 py-2 px-2 rounded-xl">🌙 18-21.5 (3.5h)</button>
+                    <button type="button" onclick="applyPresetShift('18-21')" class="toy-btn bg-white hover:bg-amber-50 py-2 px-2 rounded-xl">🌙 18-21 (3h)</button>
+                    <button type="button" onclick="applyPresetShift('9.5-13.5/14-18')" class="col-span-3 toy-btn bg-sky-100 hover:bg-sky-200 py-2 px-2 rounded-xl text-woody-denim">🍱 兩段班：9.5-13.5 / 14-18 (8h)</button>
+                    <button type="button" onclick="applyPresetShift('9.5-13.5/14-19.5')" class="col-span-3 toy-btn bg-sky-100 hover:bg-sky-200 py-2 px-2 rounded-xl text-woody-denim">🍱 兩段班：9.5-13.5 / 14-19.5 (9.5h)</button>
+                </div>
+            </div>
+
+            <!-- 自訂第一段 / 第二段時間選單 -->
+            <div class="bg-white border-2 border-[#2B2D42] rounded-2xl p-3.5 space-y-3">
+                <div class="text-xs font-black text-woody-denim">🕒 自訂時段微調（自動組合成標準格式）：</div>
+                
+                <!-- 第一段班 -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-black w-14 text-gray-600">第一段：</span>
+                    <input type="number" id="edit-seg1-start" step="0.5" min="0" max="24" placeholder="起 (如 9.5)" oninput="syncSegmentsToRaw()" class="toy-input w-full px-2.5 py-1.5 text-xs font-bold text-center">
+                    <span class="font-black">～</span>
+                    <input type="number" id="edit-seg1-end" step="0.5" min="0" max="24" placeholder="迄 (如 13.5)" oninput="syncSegmentsToRaw()" class="toy-input w-full px-2.5 py-1.5 text-xs font-bold text-center">
+                </div>
+
+                <!-- 第二段班 (選填) -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-black w-14 text-gray-600">第二段：</span>
+                    <input type="number" id="edit-seg2-start" step="0.5" min="0" max="24" placeholder="選填 (如 14)" oninput="syncSegmentsToRaw()" class="toy-input w-full px-2.5 py-1.5 text-xs font-bold text-center">
+                    <span class="font-black">～</span>
+                    <input type="number" id="edit-seg2-end" step="0.5" min="0" max="24" placeholder="選填 (如 18)" oninput="syncSegmentsToRaw()" class="toy-input w-full px-2.5 py-1.5 text-xs font-bold text-center">
+                </div>
+
+                <!-- 班別字串預覽與工時計算 -->
+                <div class="pt-2 border-t border-dashed border-gray-300 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-1">
+                        <span class="text-xs font-black text-gray-500">結果：</span>
+                        <input type="text" id="edit-raw-shift" oninput="updateModalHoursPreview()" class="toy-input px-2.5 py-1 text-xs font-black bg-amber-50 w-full">
+                    </div>
+                    <div class="text-xs font-black text-buzz-purple whitespace-nowrap">
+                        工時：<span id="edit-preview-hours" class="text-base">0</span> h
+                    </div>
+                </div>
+            </div>
+
+            <!-- 備註微調 (例如加上 ⭕50 或其他註記) -->
+            <div class="flex items-center gap-2">
+                <label class="text-xs font-black text-gray-600 whitespace-nowrap">🏷️ 員工備註：</label>
+                <input type="text" id="edit-emp-note" placeholder="選填，例如：⭕50 記號、支援早班" class="toy-input w-full px-3 py-1.5 text-xs font-bold bg-white">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button type="button" onclick="closeShiftEditor()" class="toy-btn bg-white text-[#2B2D42] font-black py-2.5 rounded-xl text-sm">
+                    取消
+                </button>
+                <button type="button" onclick="saveShiftEditor()" class="toy-btn bg-buzz-green text-white font-black py-2.5 rounded-xl text-sm">
+                    ✅ 確認修改並重算
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- 自訂可愛提示訊息氣泡 (取代 alert) -->
     <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
         <div class="bg-[#2B2D42] text-woody-yellow font-black px-6 py-3 rounded-full border-2 border-woody-yellow shadow-xl flex items-center gap-2 text-sm sm:text-base">
@@ -759,153 +903,190 @@
 
     <script>
         // ==========================================
-        // 個人薪資計算機狀態變數初始化
+        // 全域狀態變數與楠梓店 17 位員工預設班表資料
         // ==========================================
-        let currentMode = 'hourly';
-        let bonusItems = [];
-        let deductionItems = [];
-        let dailyLogs = JSON.parse(localStorage.getItem('toystory_daily_logs') || '[]');
+        const ROSTER_STORAGE_KEY = 'toystory_nanzi_roster_v3';
 
-        // ==========================================
-        // 三商巧福楠梓店 (店號447) 12/14(一)~12/20(日) 完整手寫班表資料庫 (已人工精準校對 17 位姓名)
-        // ==========================================
-        const ROSTER_DATA_VERSION = 'v3_corrected_names_and_vars';
-        const DEFAULT_NANZI_ROSTER = [
-            { id: 1,  name: '吳佳蓉', days: ['9.5-13.5/14-19.5', '9.5-13.5/14-19.5', '9.5-13.5/14-19.5', '9.5-13.5/14-19.5', 'x', '9.5-13.5/14-19.5', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 2,  name: '陳吟樺', days: ['x', '9.5-13.5/14-18', '9.5-13.5/14-18', '9.5-13.5/14-18', '9.5-13.5/14-18', 'x', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 3,  name: '謝佩螢', days: ['9.5-13.5/14-18', 'x', '10-14', 'x', '10-14/14.5-18', '10-14', '9.5-13.5/14-18'], rate: 196, bonus: 0, note: '' },
-            { id: 4,  name: '吳凱霖', days: ['x', '18-21.5', '18-21', 'x', '18-21.5', '18-21.5', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 5,  name: '王榮崧', days: ['17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', '17-20', 'x', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 6,  name: '林妍君', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '本週未排班' },
-            { id: 7,  name: '卓姵璇', days: ['x', 'x', '18-21.5', '17.5-21.5', '12-14', '12-14/14.5-18', '18-21.5'], rate: 196, bonus: 0, note: '' },
-            { id: 8,  name: '王亮維', days: ['x', '18-21.5', 'x', 'x', '17.5-21.5', '14.5-18/18-21.5', 'x'], rate: 196, bonus: 0, note: '12/15、12/18、12/19 有⭕50記號' },
-            { id: 9,  name: '吳鈺婷', days: ['18-21.5', 'x', '15.5-19.5', 'x', 'x', '11-14/17.5-21.5', '11-14/14.5-18'], rate: 196, bonus: 0, note: '12/16 旁有⭕14記號' },
-            { id: 10, name: '申屠玉珊', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '本週全休' },
-            { id: 11, name: '賴柏佑', days: ['18-21.5', '18-21.5', 'x', 'x', '18-21.5', '17.5-21.5', 'x'], rate: 196, bonus: 0, note: '' },
-            { id: 12, name: '陳韻如', days: ['x', '11-14', '11-14', '10-14', 'x', 'x', '11-14.5/17-20'], rate: 196, bonus: 0, note: '' },
-            { id: 13, name: '蔡長育', days: ['10-14', '10-14', '17.5-21.5', '18-21.5', 'x', 'x', '10-14/17.5-21.5'], rate: 196, bonus: 0, note: '' },
-            { id: 14, name: '余宜蒨', days: ['17.5-21.5', '17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
-            { id: 15, name: '林冠旗', days: ['x', 'x', '18-21.5', '18-21.5', '19-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
-            { id: 16, name: '賴柏仲', days: ['18-21', '18-21', '16-20', '17.5-21.5', 'x', '18-21.5', 'x'], rate: 196, bonus: 0, note: '12/17 旁有⭕50記號' },
-            { id: 17, name: '陳敏慧', days: ['x', 'x', 'x', 'x', 'x', '10-14/17-20', 'x'], rate: 196, bonus: 0, note: '' }
+        const DEFAULT_ROSTER_DATA = [
+            { id: 1,  name: '吳佳蓉',   days: ['9.5-13.5/14-19.5', '9.5-13.5/14-19.5', '9.5-13.5/14-19.5', '9.5-13.5/14-19.5', 'x', '9.5-13.5/14-19.5', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 2,  name: '陳吟樺',   days: ['x', '9.5-13.5/14-18', '9.5-13.5/14-18', '9.5-13.5/14-18', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 3,  name: '謝佩螢',   days: ['9.5-13.5/14-18', 'x', '10-14', 'x', '9.5-13.5/14-18', '10-14', '9.5-13.5/14-18'], rate: 196, bonus: 0, note: '' },
+            { id: 4,  name: '吳凱霖',   days: ['x', '18-21.5', '18-21', 'x', '10-14/14.5-18', '18-21.5', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 5,  name: '王榮崧',   days: ['17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', '18-21.5', 'x', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 6,  name: '林妍君',   days: ['x', 'x', 'x', 'x', '17-20', 'x', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 7,  name: '卓姵璇',   days: ['x', 'x', '18-21.5', '17.5-21.5', '10-14', '12-14/14.5-18', '18-21.5'], rate: 196, bonus: 0, note: '' },
+            { id: 8,  name: '王亮維',   days: ['x', '18-21.5', 'x', 'x', '17.5-21.5', '14.5-14/18-21.5', 'x'], rate: 196, bonus: 0, note: '⭕50 記號' },
+            { id: 9,  name: '吳鈺婷',   days: ['18-21.5', 'x', '15.5-19.5', 'x', 'x', '11-14/17.5-21.5', '11-14/14.5-18'], rate: 196, bonus: 0, note: '⭕4 記號' },
+            { id: 10, name: '申屠玉珊', days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 11, name: '賴柏佑',   days: ['18-21.5', '18-21.5', 'x', 'x', '18-21.5', '17.5-21.5', 'x'], rate: 196, bonus: 0, note: '' },
+            { id: 12, name: '陳韻如',   days: ['x', '11-14', '11-14', '10-14', 'x', 'x', '11-14.5/17-20'], rate: 196, bonus: 0, note: '' },
+            { id: 13, name: '蔡長育',   days: ['10-14', '10-14', '17.5-21.5', '18-21.5', 'x', 'x', '10-14/17.5-21.5'], rate: 196, bonus: 0, note: '' },
+            { id: 14, name: '余宜蒨',   days: ['17.5-21.5', '17.5-21.5', '17.5-21.5', 'x', '17.5-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
+            { id: 15, name: '林冠旗',   days: ['x', 'x', '18-21.5', '18-21.5', '19-21.5', 'x', '18-21.5'], rate: 196, bonus: 0, note: '' },
+            { id: 16, name: '賴柏仲',   days: ['18-21', '18-21', '16-20', '17.5-21.5', 'x', '18-21.5', 'x'], rate: 196, bonus: 0, note: '⭕50 記號' },
+            { id: 17, name: '陳敏慧',   days: ['x', 'x', 'x', 'x', 'x', '10-14/17-20', 'x'], rate: 196, bonus: 0, note: '' }
         ];
 
-        const savedVersion = localStorage.getItem('toystory_nanzi_roster_ver');
-        let storeRoster = (savedVersion === ROSTER_DATA_VERSION && JSON.parse(localStorage.getItem('toystory_nanzi_roster') || 'null'))
-            || JSON.parse(JSON.stringify(DEFAULT_NANZI_ROSTER));
-        localStorage.setItem('toystory_nanzi_roster_ver', ROSTER_DATA_VERSION);
+        let storeRoster = [];
+        let isRosterEditMode = false;
+        let editingTarget = { empIdx: -1, dayIdx: -1 };
+        const DAY_LABELS = ['12/14 (一)', '12/15 (二)', '12/16 (三)', '12/17 (四)', '12/18 (五)', '12/19 (六)', '12/20 (日)'];
+        let currentMode = 'hourly';
+        let bonusItems = [
+            { id: 1, name: '全勤獎金', amount: 1000 },
+            { id: 2, name: '交通津貼', amount: 500 }
+        ];
+        let deductionItems = [
+            { id: 101, name: '勞保費自付額', amount: 450 },
+            { id: 102, name: '健保費自付額', amount: 350 }
+        ];
+        let dailyLogs = [];
 
-        // ==========================================
-        // 初始化網頁
-        // ==========================================
-        window.onload = function() {
-            // 設定今日日期預設值於工時小本本
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('log-date').value = today;
+        // 頁面載入初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedRoster = localStorage.getItem(ROSTER_STORAGE_KEY);
+                storeRoster = savedRoster ? JSON.parse(savedRoster) : JSON.parse(JSON.stringify(DEFAULT_ROSTER_DATA));
+            } catch (e) {
+                storeRoster = JSON.parse(JSON.stringify(DEFAULT_ROSTER_DATA));
+            }
 
+            try {
+                const savedLogs = localStorage.getItem('toystory_daily_logs');
+                dailyLogs = savedLogs ? JSON.parse(savedLogs) : [];
+            } catch (e) {
+                dailyLogs = [];
+            }
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const logDateInput = document.getElementById('log-date');
+            if (logDateInput) logDateInput.value = todayStr;
+
+            renderRosterTable();
             renderCustomItems('bonus');
             renderCustomItems('deduction');
             renderDailyLogs();
             calculateSalary();
-            renderRosterTable();
-        };
+        });
 
         // ==========================================
-        // 主視圖切換 (全店班表總覽 vs 個人薪資細算)
+        // 主功能分頁切換 (全店班表 vs 個人細算)
         // ==========================================
         function switchMainView(view) {
-            const viewRoster = document.getElementById('view-roster');
-            const viewPersonal = document.getElementById('view-personal');
+            const rosterView = document.getElementById('view-roster');
+            const personalView = document.getElementById('view-personal');
             const tabRoster = document.getElementById('main-tab-roster');
             const tabPersonal = document.getElementById('main-tab-personal');
-            const tip = document.getElementById('forky-tip');
 
             if (view === 'roster') {
-                viewRoster.classList.remove('hidden');
-                viewPersonal.classList.add('hidden');
+                rosterView.classList.remove('hidden');
+                personalView.classList.add('hidden');
                 tabRoster.className = 'toy-btn py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2.5 bg-carnival-red text-white';
                 tabPersonal.className = 'toy-btn py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2.5 bg-white text-[#2B2D42]';
-                tip.innerHTML = '已匯入「楠梓店 12/14~12/20 班表」！<br>點表格任一格都能修改並即時重算！';
             } else {
-                viewPersonal.classList.remove('hidden');
-                viewRoster.classList.add('hidden');
+                personalView.classList.remove('hidden');
+                rosterView.classList.add('hidden');
                 tabPersonal.className = 'toy-btn py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2.5 bg-buzz-purple text-white';
                 tabRoster.className = 'toy-btn py-3.5 px-5 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2.5 bg-white text-[#2B2D42]';
-                tip.innerHTML = '這裡可以細算勞基法加班費、<br>請假扣薪與勞健保自付額喔！';
+                calculateSalary();
             }
         }
 
         // ==========================================
-        // 核心時間解析引擎 (支援 9.5-13.5/14-19.5、18-21.5、x 等格式)
+        // 班別字串工時解析引擎 (支援單段班、兩段班、x)
         // ==========================================
         function parseShiftHours(shiftStr) {
             if (!shiftStr) return 0;
             const cleaned = shiftStr.toString().trim().toLowerCase();
-            if (cleaned === '' || cleaned === 'x' || cleaned === '休' || cleaned === '休假' || cleaned === '-') {
-                return 0;
-            }
+            if (cleaned === '' || cleaned === 'x' || cleaned === '休' || cleaned === '-') return 0;
 
-            // 支援斜線 "/"、逗號、空白分隔多段班 (例如 "9.5-13.5/14-19.5")
-            const segments = cleaned.split(/[\/,，\s]+/).filter(Boolean);
-            let totalHours = 0;
-
-            for (const seg of segments) {
-                // 匹配 "開始-結束" 格式，例如 9.5-13.5 或 18-21.5 或 9:30-13:30
-                const match = seg.match(/^(\d+(?:[:.]\d+)?)\s*[-~～到至]\s*(\d+(?:[:.]\d+)?)$/);
+            let total = 0;
+            // 支援斜線 "/" 或空格分隔的多段班，例如 "9.5-13.5/14-19.5"
+            const segments = cleaned.split(/[\/,;\s]+/).filter(Boolean);
+            segments.forEach(seg => {
+                const match = seg.match(/^(\d+(?:\.\d+)?)\s*[-~～]\s*(\d+(?:\.\d+)?)$/);
                 if (match) {
-                    const start = parseTimeToken(match[1]);
-                    let end = parseTimeToken(match[2]);
-                    if (end < start) end += 24; // 跨午夜處理
-                    const diff = end - start;
-                    if (diff > 0 && diff <= 24) {
-                        totalHours += diff;
+                    const start = parseFloat(match[1]);
+                    const end = parseFloat(match[2]);
+                    if (!isNaN(start) && !isNaN(end) && end > start) {
+                        total += (end - start);
                     }
-                } else if (!isNaN(parseFloat(seg))) {
-                    // 若直接輸入純數字時數 (例如 "4" 或 "7.5")
-                    totalHours += Math.max(0, parseFloat(seg));
                 }
-            }
-            return Math.round(totalHours * 100) / 100;
+            });
+            return Math.round(total * 100) / 100;
         }
 
-        function parseTimeToken(token) {
-            if (token.includes(':')) {
-                const [h, m] = token.split(':').map(Number);
-                return h + (m || 0) / 60;
+        function saveRosterToStorage() {
+            try {
+                localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(storeRoster));
+            } catch (e) {
+                // 忽略無痕模式儲存限制
             }
-            return parseFloat(token);
         }
 
         // ==========================================
-        // 渲染全店班表與即時計算所有員工工時+薪資
+        // 全店班表渲染與即時算薪
         // ==========================================
+        function toggleRosterEditMode() {
+            isRosterEditMode = !isRosterEditMode;
+            const btn = document.getElementById('btn-toggle-edit-mode');
+            if (isRosterEditMode) {
+                btn.className = 'toy-btn bg-woody-yellow text-[#2B2D42] text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl';
+                btn.innerHTML = '✅ 完成班表微調';
+                showToast('已開啟微調模式！可調整員工順序、備註與各日班別', '✏️');
+            } else {
+                btn.className = 'toy-btn bg-bopeep-blue text-[#2B2D42] text-xs sm:text-sm font-black px-3.5 py-2 rounded-xl';
+                btn.innerHTML = '✏️ 開啟班表微調模式';
+                showToast('已儲存所有微調變更！', '💾');
+            }
+            renderRosterTable();
+        }
+
+        function moveRosterEmployee(idx, direction) {
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= storeRoster.length) return;
+            const temp = storeRoster[idx];
+            storeRoster[idx] = storeRoster[targetIdx];
+            storeRoster[targetIdx] = temp;
+            renderRosterTable();
+        }
+
+        function updateEmpNote(idx, val) {
+            storeRoster[idx].note = val.trim();
+            saveRosterToStorage();
+        }
+
         function renderRosterTable() {
             const tbody = document.getElementById('roster-tbody');
-            let storeTotalHours = 0;
-            let storeTotalPay = 0;
+            if (!tbody) return;
 
-            tbody.innerHTML = storeRoster.map((emp, idx) => {
+            tbody.innerHTML = storeRoster.map((emp, empIdx) => {
                 let empHours = 0;
-                let workDays = 0;
+                const dayCells = emp.days.map((shift, dayIdx) => {
+                    const h = parseShiftHours(shift);
+                    empHours += h;
+                    const isOff = h === 0;
+                    const badgeHtml = isOff
+                        ? `<span class="text-[10px] font-bold text-gray-400 block">休假</span>`
+                        : `<span class="text-[10px] font-black text-buzz-purple block">${h}h</span>`;
 
-                const dayCells = emp.days.map((shift, dIdx) => {
-                    const hrs = parseShiftHours(shift);
-                    empHours += hrs;
-                    if (hrs > 0) workDays++;
-
-                    const isOff = hrs === 0;
-                    const isSplit = shift.includes('/');
-                    const cellBg = isOff ? 'bg-gray-50 text-gray-400' : (isSplit ? 'bg-amber-50/80 text-woody-cow' : 'bg-white text-[#2B2D42]');
+                    const inputBorderClass = isRosterEditMode
+                        ? 'border-[#2B2D42]/40 bg-amber-50/40'
+                        : 'border-transparent hover:border-gray-300';
 
                     return `
-                        <td class="p-1.5 border-r border-gray-200 align-top ${cellBg}">
-                            <input type="text" value="${shift}" 
-                                onchange="updateShiftCell(${emp.id}, ${dIdx}, this.value)"
-                                class="w-full text-center font-bold text-xs px-1 py-1 rounded-lg border border-transparent hover:border-[#2B2D42] focus:border-forky-red focus:bg-yellow-50 focus:outline-none bg-transparent"
-                                placeholder="x">
-                            <div class="text-[11px] text-center font-black mt-0.5 ${hrs > 0 ? 'text-buzz-green' : 'text-gray-300'}">
-                                ${hrs > 0 ? hrs + 'h' : '休'}
+                        <td class="p-1.5 text-center border-r ${dayIdx === 6 ? 'border-r-2 border-[#2B2D42]' : 'border-gray-200'} ${isOff ? 'bg-gray-50/70' : 'bg-white'} group relative">
+                            <div class="flex items-center gap-0.5">
+                                <input type="text" value="${shift}"
+                                    onchange="updateEmpShift(${empIdx}, ${dayIdx}, this.value)"
+                                    class="w-full text-center text-xs font-bold px-1 py-1 rounded-lg border ${inputBorderClass} focus:border-forky-red focus:bg-amber-50 focus:outline-none ${isOff ? 'text-gray-400' : 'text-[#2B2D42]'}">
+                                <button type="button" onclick="openShiftEditor(${empIdx}, ${dayIdx})"
+                                    class="${isRosterEditMode ? 'opacity-100' : 'opacity-40 group-hover:opacity-100'} flex-shrink-0 text-[10px] bg-woody-yellow/80 hover:bg-woody-yellow border border-[#2B2D42] rounded px-1 py-0.5 transition-opacity"
+                                    title="開啟快速時段微調器">
+                                    ✏️
+                                </button>
                             </div>
+                            ${badgeHtml}
                         </td>
                     `;
                 }).join('');
@@ -913,46 +1094,49 @@
                 empHours = Math.round(empHours * 100) / 100;
                 const empPay = Math.round(empHours * (emp.rate || 0) + (emp.bonus || 0));
 
-                storeTotalHours += empHours;
-                storeTotalPay += empPay;
+                const noteHtml = isRosterEditMode
+                    ? `<input type="text" value="${emp.note || ''}" placeholder="+ 備註記號" onchange="updateEmpNote(${empIdx}, this.value)" class="mt-1 w-full text-[10px] font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-[#2B2D42]/40 focus:outline-none">`
+                    : (emp.note ? `<span class="inline-block mt-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300">${emp.note}</span>` : '');
+
+                const reorderBtns = isRosterEditMode
+                    ? `<div class="flex items-center gap-1 mt-1">
+                         <button type="button" onclick="moveRosterEmployee(${empIdx}, -1)" ${empIdx === 0 ? 'disabled' : ''} class="text-[10px] bg-gray-100 hover:bg-gray-200 disabled:opacity-30 px-1.5 py-0.5 rounded border border-gray-400 font-black" title="往上移">▲</button>
+                         <button type="button" onclick="moveRosterEmployee(${empIdx}, 1)" ${empIdx === storeRoster.length - 1 ? 'disabled' : ''} class="text-[10px] bg-gray-100 hover:bg-gray-200 disabled:opacity-30 px-1.5 py-0.5 rounded border border-gray-400 font-black" title="往下移">▼</button>
+                       </div>`
+                    : '';
 
                 return `
-                    <tr class="hover:bg-blue-50/40 transition-colors">
-                        <td class="py-2 px-3 sticky left-0 bg-white z-10 border-r-2 border-[#2B2D42]">
-                            <div class="flex items-center gap-1">
-                                <span class="text-[11px] font-black text-gray-400">${idx + 1}.</span>
-                                <input type="text" value="${emp.name}" 
-                                    onchange="updateEmpField(${emp.id}, 'name', this.value)"
-                                    class="font-black text-sm text-[#2B2D42] w-24 bg-transparent border-b border-transparent hover:border-gray-300 focus:border-[#2B2D42] focus:outline-none">
-                            </div>
-                            ${emp.note ? `<div class="text-[10px] font-bold text-forky-red leading-tight mt-0.5" title="${emp.note}">📌 ${emp.note}</div>` : ''}
+                    <tr class="hover:bg-amber-50/40 transition-colors">
+                        <td class="py-2 px-2.5 sticky left-0 bg-white z-10 border-r-2 border-[#2B2D42]">
+                            <input type="text" value="${emp.name}"
+                                onchange="updateEmpName(${empIdx}, this.value)"
+                                class="w-full font-black text-xs sm:text-sm text-[#2B2D42] bg-transparent border-b ${isRosterEditMode ? 'border-[#2B2D42]/40 bg-amber-50/40 px-1 rounded' : 'border-transparent hover:border-gray-300'} focus:border-forky-red focus:outline-none">
+                            ${noteHtml}
+                            ${reorderBtns}
                         </td>
                         ${dayCells}
-                        <td class="p-1.5 text-center bg-amber-50/40">
+                        <td class="p-1.5 text-center bg-amber-50/50">
                             <input type="number" value="${emp.rate}" min="0"
-                                onchange="updateEmpField(${emp.id}, 'rate', parseFloat(this.value) || 0)"
-                                class="w-16 text-center font-bold text-xs py-1 px-1 rounded-lg border border-gray-300 focus:border-[#2B2D42] bg-white">
+                                oninput="updateEmpRate(${empIdx}, this.value)"
+                                class="w-16 text-center text-xs font-black py-1 px-1 rounded-lg border border-[#2B2D42]/30 bg-white focus:border-forky-red focus:outline-none">
                         </td>
-                        <td class="p-1.5 text-center bg-amber-50/40">
-                            <input type="number" value="${emp.bonus}" 
-                                onchange="updateEmpField(${emp.id}, 'bonus', parseFloat(this.value) || 0)"
-                                class="w-16 text-center font-bold text-xs py-1 px-1 rounded-lg border border-gray-300 focus:border-[#2B2D42] bg-white" title="正數為津貼獎金，負數為扣款">
+                        <td class="p-1.5 text-center bg-amber-50/50">
+                            <input type="number" value="${emp.bonus || 0}"
+                                oninput="updateEmpBonus(${empIdx}, this.value)"
+                                class="w-16 text-center text-xs font-bold py-1 px-1 rounded-lg border border-[#2B2D42]/30 bg-white focus:border-forky-red focus:outline-none">
                         </td>
-                        <td class="py-2 px-2 text-center bg-purple-50/50">
-                            <div class="font-toy font-black text-base text-buzz-purple">${empHours} <span class="text-xs">時</span></div>
-                            <div class="text-[10px] font-bold text-gray-500">出勤 ${workDays} 天</div>
+                        <td class="py-2 px-2 text-center font-toy font-black text-buzz-purple bg-purple-50/40">
+                            <span id="emp-hours-${empIdx}">${empHours}</span>h
                         </td>
-                        <td class="py-2 px-3 text-right bg-yellow-100/60">
-                            <div class="font-toy font-black text-base sm:text-lg text-forky-red">$${empPay.toLocaleString()}</div>
+                        <td class="py-2 px-3 text-right font-toy font-black text-forky-red bg-yellow-50/60">
+                            $<span id="emp-pay-${empIdx}">${empPay.toLocaleString()}</span>
                         </td>
                         <td class="py-2 px-2 text-center">
                             <div class="flex items-center justify-center gap-1">
-                                <button type="button" onclick="sendEmpToPersonal(${emp.id})" 
-                                    class="bg-woody-yellow hover:bg-amber-400 text-[#2B2D42] text-[11px] font-black px-2 py-1 rounded-lg border border-[#2B2D42]" title="帶入個人計算機細算加班/勞健保">
+                                <button type="button" onclick="sendEmpToPersonalCalc(${empIdx})" class="text-[11px] font-black bg-bopeep-blue/40 hover:bg-bopeep-blue text-[#2B2D42] px-2 py-1 rounded-lg border border-[#2B2D42]" title="帶入個人薪資計算機細算">
                                     細算
                                 </button>
-                                <button type="button" onclick="removeRosterEmployee(${emp.id})" 
-                                    class="text-gray-400 hover:text-red-600 font-black text-xs px-1" title="刪除此員工">
+                                <button type="button" onclick="removeRosterEmployee(${empIdx})" class="text-[11px] font-black bg-red-100 hover:bg-red-500 hover:text-white text-red-600 px-1.5 py-1 rounded-lg border border-[#2B2D42]" title="刪除此列">
                                     ✕
                                 </button>
                             </div>
@@ -961,118 +1145,451 @@
                 `;
             }).join('');
 
-            storeTotalHours = Math.round(storeTotalHours * 100) / 100;
-            const empCount = storeRoster.length;
-            const avgHours = empCount > 0 ? Math.round((storeTotalHours / empCount) * 10) / 10 : 0;
+            recalcRoster();
+        }
 
-            document.getElementById('stat-emp-count').textContent = empCount;
-            document.getElementById('stat-total-hours').textContent = storeTotalHours.toLocaleString();
-            document.getElementById('stat-total-pay').textContent = storeTotalPay.toLocaleString();
+        function recalcRoster() {
+            let totalEmps = storeRoster.length;
+            let totalHours = 0;
+            let totalPay = 0;
+
+            storeRoster.forEach((emp, idx) => {
+                let h = 0;
+                emp.days.forEach(d => h += parseShiftHours(d));
+                h = Math.round(h * 100) / 100;
+                const p = Math.round(h * (emp.rate || 0) + (emp.bonus || 0));
+
+                totalHours += h;
+                totalPay += p;
+
+                const hEl = document.getElementById(`emp-hours-${idx}`);
+                const pEl = document.getElementById(`emp-pay-${idx}`);
+                if (hEl) hEl.textContent = h;
+                if (pEl) pEl.textContent = p.toLocaleString();
+            });
+
+            totalHours = Math.round(totalHours * 100) / 100;
+            const avgHours = totalEmps > 0 ? Math.round((totalHours / totalEmps) * 10) / 10 : 0;
+
+            document.getElementById('stat-emp-count').textContent = totalEmps;
+            document.getElementById('stat-total-hours').textContent = totalHours;
+            document.getElementById('stat-total-pay').textContent = totalPay.toLocaleString();
             document.getElementById('stat-avg-hours').textContent = avgHours;
 
-            document.getElementById('tfoot-total-hours').textContent = storeTotalHours.toLocaleString();
-            document.getElementById('tfoot-total-pay').textContent = storeTotalPay.toLocaleString();
+            document.getElementById('tfoot-total-hours').textContent = totalHours;
+            document.getElementById('tfoot-total-pay').textContent = totalPay.toLocaleString();
 
-            saveRoster();
+            saveRosterToStorage();
         }
 
-        function updateShiftCell(empId, dayIdx, val) {
-            const emp = storeRoster.find(e => e.id === empId);
-            if (emp) {
-                emp.days[dayIdx] = val.trim() || 'x';
-                renderRosterTable();
-            }
+        function updateEmpName(idx, val) {
+            storeRoster[idx].name = val.trim() || `員工${idx + 1}`;
+            saveRosterToStorage();
         }
 
-        function updateEmpField(empId, field, val) {
-            const emp = storeRoster.find(e => e.id === empId);
-            if (emp) {
-                emp[field] = val;
-                renderRosterTable();
-            }
+        function updateEmpShift(empIdx, dayIdx, val) {
+            storeRoster[empIdx].days[dayIdx] = val.trim() || 'x';
+            renderRosterTable();
+        }
+
+        function updateEmpRate(idx, val) {
+            storeRoster[idx].rate = Math.max(0, parseFloat(val) || 0);
+            recalcRoster();
+        }
+
+        function updateEmpBonus(idx, val) {
+            storeRoster[idx].bonus = parseFloat(val) || 0;
+            recalcRoster();
         }
 
         function applyStoreRateToAll() {
             const newRate = Math.max(0, parseFloat(document.getElementById('store-hourly-rate').value) || 0);
             storeRoster.forEach(emp => emp.rate = newRate);
             renderRosterTable();
-            showToast(`已將全店 ${storeRoster.length} 位員工時薪統一設為 $${newRate} 元！`, '🤠');
+            showToast(`已將全店 ${storeRoster.length} 位夥伴時薪統一設為 $${newRate} 元！`, '🤠');
         }
 
         function triggerOneClickStoreCalc() {
-            renderRosterTable();
+            recalcRoster();
             const totalHours = document.getElementById('stat-total-hours').textContent;
             const totalPay = document.getElementById('stat-total-pay').textContent;
-            showToast(`🚀 一鍵結算完成！全店總工時 ${totalHours} 小時，總薪資 $${totalPay} 元`, '🎉');
-        }
-
-        function recalcRoster() {
-            // 同步更新基準時薪時不強制覆蓋個別微調，按下套用全員才覆蓋，或直接重繪
-            renderRosterTable();
+            showToast(`🚀 結算完成！全店總工時 ${totalHours} 小時，總薪資 $${totalPay} 元`, '🎉');
         }
 
         function addRosterEmployee() {
             const defaultRate = parseFloat(document.getElementById('store-hourly-rate').value) || 196;
             storeRoster.push({
                 id: Date.now(),
-                name: '新夥伴',
+                name: `新夥伴${storeRoster.length + 1}`,
                 days: ['x', 'x', 'x', 'x', 'x', 'x', 'x'],
                 rate: defaultRate,
                 bonus: 0,
                 note: ''
             });
             renderRosterTable();
-            showToast('已新增一列員工排班！', '✨');
+            showToast('已新增一位員工排班列！', '✨');
         }
 
-        function removeRosterEmployee(empId) {
-            storeRoster = storeRoster.filter(e => e.id !== empId);
+        function removeRosterEmployee(idx) {
+            const removedName = storeRoster[idx]?.name || '該員工';
+            storeRoster.splice(idx, 1);
             renderRosterTable();
-            showToast('已移除該員工列', '🗑️');
+            showToast(`已移除「${removedName}」`, '🗑️');
         }
 
         function resetDefaultRoster() {
-            storeRoster = JSON.parse(JSON.stringify(DEFAULT_NANZI_ROSTER));
+            storeRoster = JSON.parse(JSON.stringify(DEFAULT_ROSTER_DATA));
             document.getElementById('store-hourly-rate').value = 196;
             renderRosterTable();
-            showToast('已恢復「三商巧福楠梓店 12/14~12/20」原始班表！', '🔄');
+            showToast('已恢復 12/14～12/20 楠梓店原始班表！', '🔄');
         }
 
-        function saveRoster() {
-            localStorage.setItem('toystory_nanzi_roster_ver', ROSTER_DATA_VERSION);
-            localStorage.setItem('toystory_nanzi_roster', JSON.stringify(storeRoster));
-        }
-
-        // 將單一員工帶入「個人薪資細算計算機」
-        function sendEmpToPersonal(empId) {
-            const emp = storeRoster.find(e => e.id === empId);
+        function sendEmpToPersonalCalc(idx) {
+            const emp = storeRoster[idx];
             if (!emp) return;
 
-            let empHours = 0;
-            emp.days.forEach(d => empHours += parseShiftHours(d));
-            empHours = Math.round(empHours * 100) / 100;
+            let totalH = 0;
+            emp.days.forEach(d => totalH += parseShiftHours(d));
+            totalH = Math.round(totalH * 100) / 100;
 
             switchMainView('personal');
             switchMode('hourly');
-            document.getElementById('hourly-rate').value = emp.rate;
-            document.getElementById('hourly-hours').value = empHours;
+            document.getElementById('hourly-rate').value = emp.rate || 196;
+            document.getElementById('hourly-hours').value = totalH;
+            document.getElementById('hourly-ot1').value = 0;
+            document.getElementById('hourly-ot2').value = 0;
 
-            if (emp.bonus && emp.bonus > 0) {
-                bonusItems = [{ id: Date.now(), name: `${emp.name} 津貼/獎金`, amount: emp.bonus }];
+            if (emp.bonus && emp.bonus !== 0) {
+                bonusItems = [{ id: Date.now(), name: '班表津貼加給', amount: emp.bonus }];
             } else {
                 bonusItems = [];
             }
+            deductionItems = [];
             renderCustomItems('bonus');
+            renderCustomItems('deduction');
+
+            const sourceBox = document.getElementById('ticket-week-source');
+            const sourceText = document.getElementById('ticket-week-source-text');
+            sourceBox.classList.remove('hidden');
+            sourceText.textContent = `📅 已帶入【${emp.name}】本週班表 (${totalH} 小時)`;
+
             calculateSalary();
-            showToast(`已將「${emp.name}」的 ${empHours} 小時帶入個人計算機！`, '🎟️');
+            showToast(`已將「${emp.name}」的工時與時薪帶入個人細算！`, '🎟️');
         }
 
         // ==========================================
-        // 新一週班表一鍵貼上解析器
+        // 單格班別快速微調器彈窗邏輯
         // ==========================================
+        function openShiftEditor(empIdx, dayIdx) {
+            const emp = storeRoster[empIdx];
+            if (!emp) return;
+
+            editingTarget = { empIdx, dayIdx };
+            const currentShift = emp.days[dayIdx] || 'x';
+
+            document.getElementById('modal-shift-title').textContent = `${emp.name} － ${DAY_LABELS[dayIdx] || `第${dayIdx + 1}天`}`;
+            document.getElementById('edit-raw-shift').value = currentShift;
+            document.getElementById('edit-emp-note').value = emp.note || '';
+
+            // 嘗試拆解第一段與第二段時間填入數字框
+            document.getElementById('edit-seg1-start').value = '';
+            document.getElementById('edit-seg1-end').value = '';
+            document.getElementById('edit-seg2-start').value = '';
+            document.getElementById('edit-seg2-end').value = '';
+
+            const segments = currentShift.split(/[\/,;\s]+/).filter(Boolean);
+            if (segments[0]) {
+                const m1 = segments[0].match(/^(\d+(?:\.\d+)?)\s*[-~～]\s*(\d+(?:\.\d+)?)$/);
+                if (m1) {
+                    document.getElementById('edit-seg1-start').value = m1[1];
+                    document.getElementById('edit-seg1-end').value = m1[2];
+                }
+            }
+            if (segments[1]) {
+                const m2 = segments[1].match(/^(\d+(?:\.\d+)?)\s*[-~～]\s*(\d+(?:\.\d+)?)$/);
+                if (m2) {
+                    document.getElementById('edit-seg2-start').value = m2[1];
+                    document.getElementById('edit-seg2-end').value = m2[2];
+                }
+            }
+
+            updateModalHoursPreview();
+            document.getElementById('shift-editor-modal').classList.remove('hidden');
+        }
+
+        function closeShiftEditor() {
+            document.getElementById('shift-editor-modal').classList.add('hidden');
+            editingTarget = { empIdx: -1, dayIdx: -1 };
+        }
+
+        function applyPresetShift(presetVal) {
+            document.getElementById('edit-raw-shift').value = presetVal;
+            document.getElementById('edit-seg1-start').value = '';
+            document.getElementById('edit-seg1-end').value = '';
+            document.getElementById('edit-seg2-start').value = '';
+            document.getElementById('edit-seg2-end').value = '';
+
+            const segments = presetVal.split('/');
+            if (segments[0] && segments[0].includes('-')) {
+                const [s1, e1] = segments[0].split('-');
+                document.getElementById('edit-seg1-start').value = s1;
+                document.getElementById('edit-seg1-end').value = e1;
+            }
+            if (segments[1] && segments[1].includes('-')) {
+                const [s2, e2] = segments[1].split('-');
+                document.getElementById('edit-seg2-start').value = s2;
+                document.getElementById('edit-seg2-end').value = e2;
+            }
+            updateModalHoursPreview();
+        }
+
+        function syncSegmentsToRaw() {
+            const s1 = document.getElementById('edit-seg1-start').value.trim();
+            const e1 = document.getElementById('edit-seg1-end').value.trim();
+            const s2 = document.getElementById('edit-seg2-start').value.trim();
+            const e2 = document.getElementById('edit-seg2-end').value.trim();
+
+            const parts = [];
+            if (s1 !== '' && e1 !== '') parts.push(`${s1}-${e1}`);
+            if (s2 !== '' && e2 !== '') parts.push(`${s2}-${e2}`);
+
+            document.getElementById('edit-raw-shift').value = parts.length > 0 ? parts.join('/') : 'x';
+            updateModalHoursPreview();
+        }
+
+        function updateModalHoursPreview() {
+            const raw = document.getElementById('edit-raw-shift').value;
+            const h = parseShiftHours(raw);
+            document.getElementById('edit-preview-hours').textContent = h;
+        }
+
+        function saveShiftEditor() {
+            const { empIdx, dayIdx } = editingTarget;
+            if (empIdx < 0 || dayIdx < 0) return;
+
+            const newShift = document.getElementById('edit-raw-shift').value.trim() || 'x';
+            const newNote = document.getElementById('edit-emp-note').value.trim();
+
+            storeRoster[empIdx].days[dayIdx] = newShift;
+            storeRoster[empIdx].note = newNote;
+
+            renderRosterTable();
+            closeShiftEditor();
+            showToast(`已更新「${storeRoster[empIdx].name}」的班別並重新算薪！`, '✅');
+        }
+
+        // ==========================================
+        // 新一週班表一鍵貼上 / 圖片 AI 辨識解析器
+        // ==========================================
+        let uploadedRosterBase64 = null;
+        let uploadedRosterMimeType = 'image/jpeg';
+
+        // 監聽全網頁貼上事件 (Ctrl+V)，當解析面板開啟時可直接貼上圖片
+        document.addEventListener('paste', function(e) {
+            const panel = document.getElementById('batch-import-panel');
+            if (panel.classList.contains('hidden')) return;
+
+            const items = (e.clipboardData || e.originalEvent.clipboardData)?.items;
+            if (!items) return;
+
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        switchImportTab('image');
+                        processRosterImageFile(file);
+                        e.preventDefault();
+                    }
+                    break;
+                }
+            }
+        });
+
         function toggleBatchImportModal() {
             const panel = document.getElementById('batch-import-panel');
             panel.classList.toggle('hidden');
+        }
+
+        function switchImportTab(tab) {
+            const tabImg = document.getElementById('import-tab-image');
+            const tabTxt = document.getElementById('import-tab-text');
+            const panelImg = document.getElementById('import-panel-image');
+            const panelTxt = document.getElementById('import-panel-text');
+
+            if (tab === 'image') {
+                tabImg.className = 'toy-btn bg-carnival-red text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl';
+                tabTxt.className = 'toy-btn bg-white text-[#2B2D42] text-xs sm:text-sm font-black px-4 py-2 rounded-xl';
+                panelImg.classList.remove('hidden');
+                panelTxt.classList.add('hidden');
+            } else {
+                tabTxt.className = 'toy-btn bg-woody-denim text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl';
+                tabImg.className = 'toy-btn bg-white text-[#2B2D42] text-xs sm:text-sm font-black px-4 py-2 rounded-xl';
+                panelTxt.classList.remove('hidden');
+                panelImg.classList.add('hidden');
+            }
+        }
+
+        function handleRosterImageSelect(event) {
+            const file = event.target.files?.[0];
+            if (file) processRosterImageFile(file);
+        }
+
+        function handleRosterImageDrop(event) {
+            event.preventDefault();
+            const dropzone = document.getElementById('image-dropzone');
+            dropzone.classList.remove('bg-yellow-100', 'border-forky-red');
+            const file = event.dataTransfer?.files?.[0];
+            if (file && file.type.startsWith('image/')) {
+                processRosterImageFile(file);
+            } else {
+                showToast('請拖曳圖片檔案（JPG / PNG）喔！', '⚠️');
+            }
+        }
+
+        function processRosterImageFile(file) {
+            uploadedRosterMimeType = file.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                uploadedRosterBase64 = dataUrl.split(',')[1];
+
+                document.getElementById('roster-image-preview').src = dataUrl;
+                document.getElementById('image-file-name').textContent = `📎 ${file.name || '已貼上截圖'}`;
+                document.getElementById('image-upload-prompt').classList.add('hidden');
+                document.getElementById('image-preview-wrapper').classList.remove('hidden');
+                showToast('圖片已載入！按下「立即辨識圖片」即可算薪', '🖼️');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearRosterImage() {
+            uploadedRosterBase64 = null;
+            document.getElementById('roster-image-input').value = '';
+            document.getElementById('roster-image-preview').src = '';
+            document.getElementById('image-upload-prompt').classList.remove('hidden');
+            document.getElementById('image-preview-wrapper').classList.add('hidden');
+        }
+
+        async function analyzeRosterImageWithAI() {
+            if (!uploadedRosterBase64) {
+                showToast('請先上傳或貼上一張班表照片喔！', '⚠️');
+                return;
+            }
+
+            const loadingEl = document.getElementById('image-ocr-loading');
+            const btnEl = document.getElementById('btn-analyze-image');
+            loadingEl.classList.remove('hidden');
+            btnEl.disabled = true;
+            btnEl.classList.add('opacity-60');
+
+            const prompt = `你是一個精準的台灣餐飲業排班表 OCR 辨識專家。請仔細辨識這張工作日程表圖片中的所有員工姓名與每日班別時段。
+規則如下：
+1. 請逐列辨識每一位員工的繁體中文姓名。
+2. 辨識該員工 7 天（一週七日）的班別：
+   - 單段班格式如 "18-21.5"、"10-14"、"17.5-21.5"（請將冒號或半點轉為小數點，例如 9:30 寫成 9.5，21:30 寫成 21.5）。
+   - 兩段班（上下兩行或兩段時間）請用斜線 "/" 連接，例如 "9.5-13.5/14-19.5" 或 "10-14/14.5-18"。
+   - 休假、打叉 "x"、空白格請統一填寫 "x"。
+3. 若格子旁有特殊圓圈數字（如 50 或 4）或其他備註，請寫在 note 欄位；沒有則留空字串 ""。
+4. 確保每位員工的 days 陣列固定為 7 個字串元素。`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: uploadedRosterMimeType,
+                                data: uploadedRosterBase64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING" },
+                                days: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                },
+                                note: { type: "STRING" }
+                            },
+                            required: ["name", "days"]
+                        }
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                let response = null;
+                let lastError = null;
+                const delays = [1000, 2000, 4000];
+
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) break;
+                        lastError = new Error(`HTTP ${response.status}`);
+                    } catch (err) {
+                        lastError = err;
+                    }
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
+                }
+
+                if (!response || !response.ok) {
+                    throw lastError || new Error('辨識連線失敗');
+                }
+
+                const result = await response.json();
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error('無法解析回傳資料');
+
+                const parsedEmployees = JSON.parse(jsonText);
+                if (!Array.isArray(parsedEmployees) || parsedEmployees.length === 0) {
+                    throw new Error('未在圖片中偵測到班表資料');
+                }
+
+                const defaultRate = parseFloat(document.getElementById('store-hourly-rate').value) || 196;
+                storeRoster = parsedEmployees.map((emp, idx) => {
+                    const rawDays = Array.isArray(emp.days) ? emp.days : [];
+                    const normalizedDays = Array.from({ length: 7 }, (_, i) => {
+                        const d = (rawDays[i] || 'x').toString().trim();
+                        return d === '' ? 'x' : d;
+                    });
+                    return {
+                        id: Date.now() + idx,
+                        name: (emp.name || `員工${idx + 1}`).trim(),
+                        days: normalizedDays,
+                        rate: defaultRate,
+                        bonus: 0,
+                        note: (emp.note || '').trim()
+                    };
+                });
+
+                renderRosterTable();
+                toggleBatchImportModal();
+                showToast(`🎉 圖片辨識成功！已匯入 ${storeRoster.length} 位員工並算好薪資！`, '📸');
+            } catch (error) {
+                showToast('圖片辨識遇到一點問題，請確認圖片清晰後再試一次喔！', '⚠️');
+            } finally {
+                loadingEl.classList.add('hidden');
+                btnEl.disabled = false;
+                btnEl.classList.remove('opacity-60');
+            }
         }
 
         function parseBatchRosterText() {
